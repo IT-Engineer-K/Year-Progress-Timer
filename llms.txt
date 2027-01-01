@@ -1,0 +1,5 @@
+# Year Progress Live
+> Real-time percentage of the current year elapsed and seconds remaining, in 108 languages.
+- English: https://it-engineer-k.github.io/Year-Progress-Timer/
+- Japanese: https://it-engineer-k.github.io/Year-Progress-Timer/ja/
+The display uses the visitor device local time and updates every second.
