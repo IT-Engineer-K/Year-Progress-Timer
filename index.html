@@ -505,7 +505,15 @@
         </p>
       </div>
 
-      <button id="btn-share-x-hero" type="button" class="hide-in-clean mt-5 w-full py-3 px-4 rounded-xl font-bold text-sm sm:text-base bg-white text-black hover:bg-slate-200 transition">今の%でXに共有する</button>
+      <div class="hide-in-clean mt-5 space-y-2.5">
+        <div id="share-variant-preview" class="p-3 rounded-xl bg-black/70 border border-slate-800 text-left text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+        <input id="input-share-line" type="text" maxlength="60" placeholder="一言を足す（任意）例：まだ何もしてない" class="w-full px-3 py-2.5 rounded-xl text-sm bg-black border border-slate-800 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btn-shuffle-share" type="button" class="py-2.5 px-2 rounded-xl font-semibold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 transition">文を変える</button>
+          <button id="btn-toggle-lang" type="button" class="py-2.5 px-2 rounded-xl font-semibold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 transition">EN</button>
+          <button id="btn-share-x-hero" type="button" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-black hover:bg-slate-200 transition">Xに共有</button>
+        </div>
+      </div>
     </section>
 
     <!-- Below-Stage Interactive Panels (Hidden in Clean View) -->
@@ -762,7 +770,9 @@
         lastMilestoneInt: -1,
         recTimerId: null,
         countdownIntervalId: null,
-        goals: []
+        goals: [],
+        shareVariant: null,
+        shareLang: (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en'
       };
 
       var THEME_HEX = {
@@ -1085,10 +1095,45 @@
         return '年間の 1% ＝ ' + onePctHours + ' 時間（' + formatIntCommas(onePctSec) + ' 秒）';
       }
 
+      function pickShareVariant(m) {
+        var hour = new Date().getHours();
+        var conn = navigator.connection || {};
+        var slow = conn.saveData || /2g/.test(conn.effectiveType || '') || (conn.downlink && conn.downlink < 1);
+        if (m.next1PctRemSec <= 3600) return 'milestone';
+        if (slow) return 'minimal';
+        if (hour < 5) return 'self';
+        if (hour < 11) return 'declaration';
+        if (hour >= 22) return 'question';
+        var pool = ['factual','self','declaration','question','factual','self'];
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
       function buildShareText(m) {
+        if (!state.shareVariant) state.shareVariant = pickShareVariant(m);
         var pct4 = m.pct.toFixed(4);
-        var remSecStr = formatIntCommas(Math.ceil(m.remainingMs / 1000));
-        return m.year + '年はすでに【' + pct4 + '%】終了しました。残り時間はあと【' + remSecStr + '秒】です。 #' + m.year + '年カウントダウン #' + m.year + '進捗率';
+        var rem = formatIntCommas(Math.ceil(m.remainingMs / 1000));
+        var next = formatIntCommas(Math.ceil(m.next1PctRemSec));
+        var lineEl = document.getElementById('input-share-line');
+        var line = lineEl ? lineEl.value.trim() : '';
+        var ja = {
+          factual: m.year + '年はすでに【' + pct4 + '%】終了しました。残り時間はあと【' + rem + '秒】です。',
+          self: m.year + '年、もう【' + pct4 + '%】終わった。まだ何もしてない。残り【' + rem + '秒】。',
+          declaration: '残り【' + rem + '秒】で、今年やることをやる。' + m.year + '年は【' + pct4 + '%】終了。',
+          question: m.year + '年は【' + pct4 + '%】終了。あなたはもう何をした？残り【' + rem + '秒】。',
+          milestone: '次の1%まで、あと【' + next + '秒】。' + m.year + '年は【' + pct4 + '%】終了。',
+          minimal: m.year + '年【' + pct4 + '%】終了。'
+        };
+        var en = {
+          factual: m.year + ' is already ' + pct4 + '% over. ' + rem + ' seconds left.',
+          self: m.year + ' is ' + pct4 + '% over and I have done nothing yet. ' + rem + ' seconds left.',
+          declaration: m.year + ' is ' + pct4 + '% over. I have ' + rem + ' seconds to do what I said I would.',
+          question: m.year + ' is ' + pct4 + '% over. What have you done so far? ' + rem + ' seconds left.',
+          milestone: 'Only ' + next + ' seconds until the next 1% of ' + m.year + ' is gone.',
+          minimal: m.year + ': ' + pct4 + '% over.'
+        };
+        var text = (state.shareLang === 'ja' ? ja : en)[state.shareVariant];
+        if (line) text += ' ' + line;
+        text += state.shareLang === 'ja' ? ' #' + m.year + '年カウントダウン #' + m.year + '進捗率' : ' #' + m.year + 'Progress';
+        return text;
       }
 
       // Goals Persistence & Rendering
@@ -1284,7 +1329,10 @@
           barMonthPct.style.width = Math.max(0.4, m.monthPct).toFixed(2) + '%';
 
           activeCatchphrase.textContent = getCatchphraseText(m);
-          sharePreviewBox.textContent = buildShareText(m);
+          var shareTextNow = buildShareText(m);
+          sharePreviewBox.textContent = shareTextNow;
+          var variantPreview = document.getElementById('share-variant-preview');
+          if (variantPreview) variantPreview.textContent = shareTextNow;
 
           // Real-time integer % milestone check
           var curIntPct = Math.floor(m.pct);
@@ -1643,6 +1691,19 @@
       document.getElementById('btn-toggle-advanced').addEventListener('click', function () {
         document.body.classList.toggle('show-advanced');
         this.textContent = document.body.classList.contains('show-advanced') ? '詳細設定を閉じる' : '詳細設定';
+      });
+
+      document.getElementById('btn-shuffle-share').addEventListener('click', function () {
+        var variants = ['factual','self','declaration','question','milestone','minimal'];
+        var cur = variants.indexOf(state.shareVariant);
+        state.shareVariant = variants[(cur + 1 + Math.floor(Math.random() * (variants.length - 1))) % variants.length];
+      });
+      var langBtn = document.getElementById('btn-toggle-lang');
+      function syncLangBtn() { langBtn.textContent = state.shareLang === 'ja' ? 'EN' : '日本語'; }
+      syncLangBtn();
+      langBtn.addEventListener('click', function () {
+        state.shareLang = state.shareLang === 'ja' ? 'en' : 'ja';
+        syncLangBtn();
       });
 
       // Share & Snapshot Export
