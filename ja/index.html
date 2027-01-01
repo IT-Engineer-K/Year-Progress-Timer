@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>【速報】2027年 リアルタイム終了率・残り秒数モニター | LIVE YEAR PROGRESS</title>
+  <meta name="description" content="2027年が何パーセント終了したか、残り何秒かを小数点以下8桁・60fpsでリアルタイム計測する速報モニター。Xワンタップ共有・Shorts/Reels録画用クリーンモード搭載。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="【速報】2027年 リアルタイム終了率・残り秒数モニター" />
+  <meta property="og:description" content="2027年の終了率（小数点以下8桁）と残り秒数をリアルタイム計測・表示する速報モニター。" />
+  <meta property="og:image" content="ogp.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="【速報】2027年 リアルタイム終了率・残り秒数モニター" />
+  <meta name="twitter:description" content="2027年はすでに何%終了したか？残り秒数と進捗ゲージをリアルタイム速報中。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070c'/%3E%3Crect x='8' y='24' width='48' height='16' rx='8' fill='%23111827' stroke='%2300f0ff' stroke-width='3'/%3E%3Crect x='11' y='27' width='26' height='10' rx='5' fill='%2300f0ff'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      --accent: #00f0ff;
+      --accent-rgb: 0, 240, 255;
+      --accent-dim: rgba(0, 240, 255, 0.16);
+      --accent-glow: rgba(0, 240, 255, 0.55);
+      --bg-base: #030508;
+    }
+
+    [data-accent="cyan"] {
+      --accent: #00f0ff;
+      --accent-rgb: 0, 240, 255;
+      --accent-dim: rgba(0, 240, 255, 0.16);
+      --accent-glow: rgba(0, 240, 255, 0.55);
+    }
+
+    [data-accent="emerald"] {
+      --accent: #10b981;
+      --accent-rgb: 16, 185, 129;
+      --accent-dim: rgba(16, 185, 129, 0.16);
+      --accent-glow: rgba(16, 185, 129, 0.55);
+    }
+
+    [data-accent="amber"] {
+      --accent: #f59e0b;
+      --accent-rgb: 245, 158, 11;
+      --accent-dim: rgba(245, 158, 11, 0.16);
+      --accent-glow: rgba(245, 158, 11, 0.55);
+    }
+
+    [data-accent="crimson"] {
+      --accent: #ff2a5f;
+      --accent-rgb: 255, 42, 95;
+      --accent-dim: rgba(255, 42, 95, 0.16);
+      --accent-glow: rgba(255, 42, 95, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #000000;
+      color: #f8fafc;
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1, "zero" 1;
+    }
+
+    /* Cyber Grid Background */
+    .cyber-grid-layer {
+      background-image:
+        linear-gradient(to right, rgba(var(--accent-rgb), 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(var(--accent-rgb), 0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+      animation: gridDrift 16s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 40px; }
+    }
+
+    /* Neon Text & Borders */
+    .accent-text {
+      color: var(--accent);
+    }
+
+    .accent-glow-text {
+      color: var(--accent);
+      text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.55), 0 0 36px rgba(var(--accent-rgb), 0.22);
+    }
+
+    .hero-card {
+      background: linear-gradient(180deg, rgba(10, 14, 22, 0.88) 0%, rgba(4, 6, 10, 0.95) 100%);
+      border: 1px solid rgba(var(--accent-rgb), 0.26);
+      box-shadow:
+        0 0 45px -12px rgba(var(--accent-rgb), 0.22),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+    }
+
+    body.bg-oled .hero-card {
+      background: #000000;
+      border-color: rgba(var(--accent-rgb), 0.28);
+    }
+
+    /* Progress Bar Styling */
+    .gauge-track {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(var(--accent-rgb), 0.28);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .gauge-fill {
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.35) 0%, var(--accent) 100%);
+      box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.65);
+      position: relative;
+      transition: none;
+    }
+
+    .gauge-fill::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      bottom: -3px;
+      width: 6px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 0 14px 3px var(--accent), 0 0 28px 6px rgba(var(--accent-rgb), 0.8);
+    }
+
+    .gauge-scanline {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(var(--accent-rgb), 0.14) 50%,
+        transparent 100%
+      );
+      animation: scanMove 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes scanMove {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+
+    /* Per-second subtle pulse */
+    @keyframes secPulse {
+      0% { box-shadow: 0 0 48px -8px rgba(var(--accent-rgb), 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.12); }
+      100% { box-shadow: 0 0 45px -12px rgba(var(--accent-rgb), 0.18), inset 0 1px 0 0 rgba(255, 255, 255, 0.06); }
+    }
+
+    .pulse-tick {
+      animation: secPulse 0.45s ease-out;
+    }
+
+    /* Milestone Flash */
+    @keyframes milestoneRing {
+      0% { transform: scale(0.97); opacity: 1; box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.85); }
+      70% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 22px rgba(var(--accent-rgb), 0); }
+      100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); }
+    }
+
+    .milestone-active {
+      animation: milestoneRing 1.1s ease-out 2;
+    }
+
+    /* Live Blinking Dot */
+    @keyframes liveBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.85); }
+    }
+
+    .live-dot {
+      animation: liveBlink 1.2s ease-in-out infinite;
+    }
+
+    /* Aspect Framing Modes (9:16 Shorts & 1:1 Feed) */
+    .stage-wrapper.aspect-916 {
+      max-width: 400px;
+      aspect-ratio: 9 / 16;
+      margin-left: auto;
+      margin-right: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.25rem !important;
+      border-radius: 1.25rem;
+      position: relative;
+    }
+
+    .stage-wrapper.aspect-11 {
+      max-width: 540px;
+      aspect-ratio: 1 / 1;
+      margin-left: auto;
+      margin-right: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.5rem !important;
+      border-radius: 1.25rem;
+      position: relative;
+    }
+
+    body:not(.clean-view) .stage-wrapper.aspect-916,
+    body:not(.clean-view) .stage-wrapper.aspect-11 {
+      outline: 1px dashed rgba(var(--accent-rgb), 0.45);
+      outline-offset: 6px;
+    }
+
+    /* Clean View Mode */
+    body.clean-view .hide-in-clean {
+      display: none !important;
+    }
+
+    body.clean-view main {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+
+    body.clean-view .hero-card {
+      border-color: rgba(var(--accent-rgb), 0.22);
+    }
+
+    .clean-exit-btn {
+      opacity: 0.14;
+      transition: opacity 0.25s ease;
+    }
+    .clean-exit-btn:hover,
+    .clean-exit-btn:focus {
+      opacity: 1;
+    }
+
+    body:not(.show-advanced) .advanced-only { display: none !important; }
+
+    /* Active pill button highlight */
+    .ctrl-pill-active {
+      background-color: rgba(var(--accent-rgb), 0.18) !important;
+      border-color: var(--accent) !important;
+      color: #ffffff !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-black text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200" data-accent="cyan">
+
+  <!-- Dynamic Background Layers -->
+  <div id="bg-grid-el" class="fixed inset-0 pointer-events-none cyber-grid-layer z-0"></div>
+  <canvas id="bg-particles-canvas" class="fixed inset-0 pointer-events-none z-0 hidden"></canvas>
+
+  <!-- Subtle Floating Exit Button for Clean View -->
+  <button
+    id="btn-exit-clean"
+    type="button"
+    title="通常表示に戻る (Esc)"
+    class="hidden fixed top-3 right-3 z-50 clean-exit-btn px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700 text-xs text-slate-300 flex items-center gap-1.5 backdrop-blur"
+  >
+    <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+    <span>UI表示 [Esc]</span>
+  </button>
+
+  <!-- 3-2-1 Recording Countdown Overlay -->
+  <div id="rec-countdown-overlay" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center select-none">
+    <div class="text-xs uppercase tracking-[0.3em] text-slate-400 mb-3">SCREEN RECORDING STANDBY</div>
+    <div id="rec-countdown-num" class="font-mono-tabular text-7xl sm:text-8xl font-extrabold accent-glow-text">3</div>
+    <div class="mt-4 text-sm text-slate-400">自動でUIを非表示にして録画演出を開始します</div>
+  </div>
+
+  <!-- Top Breaking News Ticker & Studio Toolbar -->
+  <header class="hide-in-clean relative z-20 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Live Indicator -->
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-rose-500/15 text-rose-400 border border-rose-500/40">
+          <span class="w-2 h-2 rounded-full bg-rose-500 live-dot"></span>
+          LIVE 速報
+        </span>
+        <span class="font-mono-tabular text-xs sm:text-sm font-bold tracking-wider text-slate-200">
+          YEAR PROGRESS <span id="hdr-year-label" class="accent-text">2027</span>
+        </span>
+        <button
+          id="btn-tz-toggle"
+          type="button"
+          class="px-2 py-0.5 rounded text-[11px] font-mono-tabular bg-slate-900 border border-slate-700/80 text-slate-300 hover:border-slate-500 transition"
+          title="タイムゾーン基準を切替"
+        >
+          JST (UTC+9)
+        </button>
+      </div>
+
+      <!-- Quick Action Controls -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-toggle-advanced" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition">詳細設定</button>
+        <button
+          id="btn-clean-view"
+          type="button"
+          class="advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition"
+          title="ボタンやメニューを隠して数値とゲージのみ表示 (ショートカット: C)"
+        >
+          <i data-lucide="maximize-2" class="w-3.5 h-3.5 accent-text"></i>
+          <span>録画クリーン表示</span>
+        </button>
+
+        <button
+          id="btn-rec-5"
+          type="button"
+          class="advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-950/60 hover:bg-rose-900/60 border border-rose-700/60 text-rose-200 flex items-center gap-1 transition"
+          title="3秒カウント後、5秒間UIを隠してShorts/Reels用アニメーションを実行"
+        >
+          <i data-lucide="video" class="w-3.5 h-3.5 text-rose-400"></i>
+          <span>5秒REC演出</span>
+        </button>
+
+        <button
+          id="btn-rec-15"
+          type="button"
+          class="advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1 transition"
+          title="3秒カウント後、15秒間UIを隠して録画モードを維持"
+        >
+          <span>15秒REC</span>
+        </button>
+
+        <button
+          id="btn-sound-toggle"
+          type="button"
+          class="advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1 transition"
+          title="秒針パルス効果音のオン/オフ"
+        >
+          <i id="icon-sound-off" data-lucide="volume-x" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span id="label-sound-state">SE OFF</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Studio Framing & Visual Bar -->
+    <div class="advanced-only border-t border-slate-900 bg-black/60">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <!-- Aspect Ratio Selector -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-slate-500 font-medium mr-1">画面比率:</span>
+          <button id="btn-aspect-web" type="button" data-aspect="web" class="aspect-btn ctrl-pill-active px-2.5 py-0.5 rounded-md border border-slate-800 bg-slate-900/70 text-slate-300 transition">
+            Web標準
+          </button>
+          <button id="btn-aspect-916" type="button" data-aspect="9:16" class="aspect-btn px-2.5 py-0.5 rounded-md border border-slate-800 bg-slate-900/70 text-slate-300 transition">
+            9:16 (Shorts/Reels)
+          </button>
+          <button id="btn-aspect-11" type="button" data-aspect="1:1" class="aspect-btn px-2.5 py-0.5 rounded-md border border-slate-800 bg-slate-900/70 text-slate-300 transition">
+            1:1 (Feed)
+          </button>
+        </div>
+
+        <!-- Background & Accent Theme -->
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex items-center gap-1">
+            <span class="text-slate-500 font-medium mr-0.5">背景:</span>
+            <button id="btn-bg-grid" type="button" data-bg="grid" class="bg-mode-btn ctrl-pill-active px-2 py-0.5 rounded border border-slate-800 bg-slate-900/70 text-slate-300 transition">グリッド</button>
+            <button id="btn-bg-oled" type="button" data-bg="oled" class="bg-mode-btn px-2 py-0.5 rounded border border-slate-800 bg-slate-900/70 text-slate-300 transition">純黒</button>
+            <button id="btn-bg-particles" type="button" data-bg="particles" class="bg-mode-btn px-2 py-0.5 rounded border border-slate-800 bg-slate-900/70 text-slate-300 transition">粒子</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 font-medium">色:</span>
+            <button id="btn-theme-cyan" type="button" data-theme="cyan" aria-label="ネオンシアン" class="theme-btn w-4 h-4 rounded-full bg-[#00f0ff] ring-2 ring-white/80 transition"></button>
+            <button id="btn-theme-emerald" type="button" data-theme="emerald" aria-label="エメラルド" class="theme-btn w-4 h-4 rounded-full bg-[#10b981] opacity-70 hover:opacity-100 transition"></button>
+            <button id="btn-theme-amber" type="button" data-theme="amber" aria-label="アンバー" class="theme-btn w-4 h-4 rounded-full bg-[#f59e0b] opacity-70 hover:opacity-100 transition"></button>
+            <button id="btn-theme-crimson" type="button" data-theme="crimson" aria-label="クリムゾン" class="theme-btn w-4 h-4 rounded-full bg-[#ff2a5f] opacity-70 hover:opacity-100 transition"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 py-6 sm:py-10">
+
+    <!--Milestone Alert Banner (Hidden until milestone or demo triggered) -->
+    <div id="milestone-banner" class="hidden mb-4 px-4 py-3 rounded-xl border border-cyan-400/60 bg-cyan-950/50 backdrop-blur-md flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2 py-0.5 rounded text-[11px] font-mono-tabular font-bold bg-cyan-400 text-black">MILESTONE</span>
+        <span id="milestone-banner-text" class="text-sm font-bold text-white">2027年の進捗が 1.00000000% に到達しました！</span>
+      </div>
+      <button id="btn-close-milestone" type="button" class="text-xs text-slate-300 hover:text-white px-2 py-0.5">閉じる</button>
+    </div>
+
+    <!-- Primary Capture Stage (Adapts to Web / 9:16 / 1:1) -->
+    <section id="capture-stage" class="stage-wrapper hero-card rounded-2xl p-5 sm:p-8 md:p-10 transition-all duration-300">
+
+      <!-- Top Telemetry Meta Row -->
+      <div class="flex items-center justify-between gap-2 mb-4 sm:mb-6">
+        <div class="inline-flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full live-dot" style="background-color: var(--accent);"></span>
+          <span class="font-mono-tabular text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase accent-text">
+            BREAKING // <span id="stage-year-badge">2027</span> PROGRESS
+          </span>
+        </div>
+        <div id="current-clock-display" class="font-mono-tabular text-[11px] sm:text-xs text-slate-400">
+          2027.01.01 09:23:00 JST
+        </div>
+      </div>
+
+      <!-- Main Breaking Copy + Giant 8-Decimal Percentage -->
+      <div class="text-center my-2 sm:my-4">
+        <p class="text-sm sm:text-base md:text-lg font-bold text-slate-300 tracking-wide mb-1 sm:mb-2">
+          <span id="hero-year-prefix">2027</span>年はすでに
+        </p>
+
+        <div class="flex items-baseline justify-center flex-wrap leading-none my-2">
+          <span id="pct-major" class="font-mono-tabular text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white">0.10</span><span id="pct-minor" class="font-mono-tabular text-2xl sm:text-4xl md:text-5xl font-bold accent-glow-text">851402</span><span class="font-mono-tabular text-2xl sm:text-4xl md:text-5xl font-extrabold ml-1 accent-text">%</span>
+        </div>
+
+        <p class="text-sm sm:text-base md:text-lg font-bold text-slate-300 tracking-wide mt-1 sm:mt-2">
+          終了しました。
+        </p>
+      </div>
+
+      <!-- Giant Central Progress Gauge (0% -> 100%) -->
+      <div class="mt-5 sm:mt-7 mb-4">
+        <div class="flex items-center justify-between text-[11px] font-mono-tabular text-slate-400 mb-1.5">
+          <span>START 0.00%</span>
+          <span id="day-of-year-badge" class="text-slate-300 font-semibold">365日中 第1日目</span>
+          <span>100.00% END</span>
+        </div>
+
+        <div class="gauge-track relative h-7 sm:h-9 rounded-xl overflow-hidden p-1">
+          <!-- Subtle 10% Scale Marks -->
+          <div class="absolute inset-0 pointer-events-none flex justify-between px-[10%] opacity-25">
+            <span class="w-px h-full bg-slate-500"></span>
+            <span class="w-px h-full bg-slate-500"></span>
+            <span class="w-px h-full bg-slate-500"></span>
+            <span class="w-px h-full bg-slate-500"></span>
+            <span class="w-px h-full bg-slate-400"></span>
+            <span class="w-px h-full bg-slate-500"></span>
+            <span class="w-px h-full bg-slate-500"></span>
+            <span class="w-px h-full bg-slate-500"></span>
+            <span class="w-px h-full bg-slate-500"></span>
+          </div>
+          <!-- Scanline shimmer -->
+          <div class="absolute inset-0 pointer-events-none gauge-scanline"></div>
+          <!-- Live Gauge Fill -->
+          <div id="main-gauge-fill" class="gauge-fill h-full rounded-lg" style="width: 0.35%;"></div>
+        </div>
+
+        <!-- Micro-Scale Live Bar (Next 1% Segment Zoom + 60s Live Pulse) -->
+        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-slate-950/75 border border-slate-800/80 rounded-lg px-3 py-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span id="next-1pct-label">次の1% (1.00%) 区間進捗</span>
+              <span id="next-1pct-ratio" class="font-mono-tabular text-slate-200 font-semibold">10.85%</span>
+            </div>
+            <div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+              <div id="next-1pct-bar" class="h-full rounded-full" style="width: 10.85%; background-color: var(--accent);"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/75 border border-slate-800/80 rounded-lg px-3 py-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span>現在1分間の秒刻みパルス</span>
+              <span id="minute-pulse-label" class="font-mono-tabular text-slate-200 font-semibold">30.0s / 60s</span>
+            </div>
+            <div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+              <div id="minute-pulse-bar" class="h-full rounded-full" style="width: 50%; background-color: var(--accent);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Remaining Seconds Hero Readout -->
+      <div class="mt-5 pt-5 border-t border-slate-800/70 text-center">
+        <div class="text-xs sm:text-sm text-slate-400 font-medium mb-1">
+          <span id="rem-year-label">2027</span>年、残された時間はあと
+        </div>
+        <div class="flex items-baseline justify-center gap-1.5 flex-wrap">
+          <span id="rem-seconds-main" class="font-mono-tabular text-3xl sm:text-5xl font-extrabold text-white tracking-tight">31,501,800</span>
+          <span id="rem-seconds-centi" class="font-mono-tabular text-lg sm:text-2xl font-bold accent-text">.00</span>
+          <span class="text-base sm:text-xl font-bold text-slate-300">秒</span>
+        </div>
+        <div id="rem-dhms-sub" class="mt-1.5 font-mono-tabular text-xs sm:text-sm text-slate-400">
+          残り 364日 14時間 30分 00秒
+        </div>
+      </div>
+
+      <!-- Dynamic Catchphrase / Breaking Sub-copy -->
+      <div class="mt-5 px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-800/90 text-center">
+        <p id="active-catchphrase" class="text-xs sm:text-sm md:text-base font-semibold font-mono-tabular text-slate-200 tracking-wide">
+          次の 1% 到達まで、あと 281,160 秒（01/04 15:36 到達）
+        </p>
+      </div>
+
+      <div class="hide-in-clean mt-5 space-y-2.5">
+        <div id="share-variant-preview" class="p-3 rounded-xl bg-black/70 border border-slate-800 text-left text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+        <input id="input-share-line" type="text" maxlength="60" placeholder="一言を足す（任意）例：まだ何もしてない" class="w-full px-3 py-2.5 rounded-xl text-sm bg-black border border-slate-800 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btn-shuffle-share" type="button" class="py-2.5 px-2 rounded-xl font-semibold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 transition">文を変える</button>
+          <button id="btn-toggle-lang" type="button" class="py-2.5 px-2 rounded-xl font-semibold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 transition">EN</button>
+          <button id="btn-share-x-hero" type="button" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-black hover:bg-slate-200 transition">Xに共有</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Below-Stage Interactive Panels (Hidden in Clean View) -->
+    <div class="advanced-only hide-in-clean mt-6 space-y-6">
+
+      <!-- Catchphrase & Animation Studio Controls -->
+      <section class="rounded-2xl bg-slate-950/85 border border-slate-800/90 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 accent-text"></i>
+            <span>表示コピー・録画アニメーション演出</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+              <input id="chk-sweep-intro" type="checkbox" checked class="rounded border-slate-700 bg-slate-900 accent-cyan-400" />
+              <span>REC開始時に0%→現在値スイープ演出</span>
+            </label>
+            <button
+              id="btn-replay-sweep"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition"
+            >
+              スイープ再生
+            </button>
+            <button
+              id="btn-demo-milestone"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition"
+            >
+              1%到達演出テスト
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <button type="button" data-copy-idx="0" class="copy-preset-btn ctrl-pill-active px-3 py-1.5 rounded-lg text-xs border border-slate-800 bg-slate-900 text-slate-300 transition">
+            ① 次の1%到達カウント
+          </button>
+          <button type="button" data-copy-idx="1" class="copy-preset-btn px-3 py-1.5 rounded-lg text-xs border border-slate-800 bg-slate-900 text-slate-300 transition">
+            ② 年始からの経過秒数
+          </button>
+          <button type="button" data-copy-idx="2" class="copy-preset-btn px-3 py-1.5 rounded-lg text-xs border border-slate-800 bg-slate-900 text-slate-300 transition">
+            ③ 折り返し(50%)まで
+          </button>
+          <button type="button" data-copy-idx="3" class="copy-preset-btn px-3 py-1.5 rounded-lg text-xs border border-slate-800 bg-slate-900 text-slate-300 transition">
+            ④ 1%あたりの時間換算
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input
+            id="input-custom-copy"
+            type="text"
+            maxlength="80"
+            placeholder="カスタム速報テキスト・動画テロップを入力（入力すると即反映）..."
+            class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-black border border-slate-800 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+          />
+          <button
+            id="btn-clear-copy"
+            type="button"
+            class="shrink-0 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300"
+          >
+            戻す
+          </button>
+        </div>
+      </section>
+
+      <!-- Telemetry Detail Grid + SNS Share Flow -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Detailed Time Breakdown Card -->
+        <section class="rounded-2xl bg-slate-950/85 border border-slate-800/90 p-5 space-y-4">
+          <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 accent-text"></i>
+            <span>リアルタイム計測テレメトリ</span>
+          </h2>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-black/70 border border-slate-800/80">
+              <div class="text-[11px] text-slate-400">2027年 経過秒数</div>
+              <div id="stat-elapsed-sec" class="mt-1 font-mono-tabular text-base sm:text-lg font-bold text-white">34,200 秒</div>
+              <div id="stat-elapsed-dhms" class="mt-0.5 font-mono-tabular text-[11px] text-slate-400">0日 09時間 30分 00秒</div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-black/70 border border-slate-800/80">
+              <div class="text-[11px] text-slate-400">次の1%到達まで</div>
+              <div id="stat-next-1pct-sec" class="mt-1 font-mono-tabular text-base sm:text-lg font-bold accent-text">281,160 秒</div>
+              <div id="stat-next-1pct-eta" class="mt-0.5 font-mono-tabular text-[11px] text-slate-400">01/04 15:36 到達</div>
+            </div>
+          </div>
+
+          <!-- Today & Month Mini Progress Bars -->
+          <div class="space-y-2.5 pt-1">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">今日1日の終了率</span>
+                <span id="stat-today-pct" class="font-mono-tabular font-semibold text-slate-200">39.5833%</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-900 overflow-hidden">
+                <div id="bar-today-pct" class="h-full rounded-full" style="width: 39.58%; background-color: var(--accent);"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span id="label-month-pct" class="text-slate-400">今月（1月）の終了率</span>
+                <span id="stat-month-pct" class="font-mono-tabular font-semibold text-slate-200">1.2768%</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-900 overflow-hidden">
+                <div id="bar-month-pct" class="h-full rounded-full opacity-80" style="width: 1.28%; background-color: var(--accent);"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SNS Diffusion & Dynamic Card Image Export -->
+        <section class="rounded-2xl bg-slate-950/85 border border-slate-800/90 p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2 mb-2">
+              <i data-lucide="share-2" class="w-4 h-4 accent-text"></i>
+              <span>SNS速報シェア・画像カード書き出し</span>
+            </h2>
+            <p class="text-xs text-slate-400 mb-3">
+              ボタンを押した瞬間の正確な終了率（%）と残り秒数を埋め込んで投稿・画像保存できます。
+            </p>
+
+            <!-- Live Preview of Share Text -->
+            <div id="share-preview-box" class="p-3 rounded-xl bg-black border border-slate-800/90 font-mono-tabular text-xs text-slate-300 leading-relaxed break-all">
+              2027年はすでに【0.1085%】終了しました。残り時間はあと【31,501,800秒】です。 #2027年カウントダウン #2027進捗率
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                id="btn-share-x"
+                type="button"
+                class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-white text-black hover:bg-slate-200 flex items-center justify-center gap-2 transition"
+              >
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>X (Twitter) で速報ポスト</span>
+              </button>
+
+              <button
+                id="btn-copy-text"
+                type="button"
+                class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 flex items-center justify-center gap-2 transition"
+              >
+                <i data-lucide="copy" class="w-4 h-4 accent-text"></i>
+                <span>速報テキストをコピー</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                id="btn-dl-ogp"
+                type="button"
+                class="w-full py-2 px-3 rounded-xl font-semibold text-xs bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center gap-1.5 transition"
+              >
+                <i data-lucide="image" class="w-3.5 h-3.5 accent-text"></i>
+                <span>X用カード画像保存 (16:9)</span>
+              </button>
+
+              <button
+                id="btn-dl-story"
+                type="button"
+                class="w-full py-2 px-3 rounded-xl font-semibold text-xs bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center gap-1.5 transition"
+              >
+                <i data-lucide="smartphone" class="w-3.5 h-3.5 accent-text"></i>
+                <span>ストーリーズ画像保存 (9:16)</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Personal Deadline / Goal Countdown Sync -->
+      <section class="rounded-2xl bg-slate-950/85 border border-slate-800/90 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <i data-lucide="target" class="w-4 h-4 accent-text"></i>
+              <span>マイ目標・締切カウントダウン連動（ブラウザ保存）</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              自分の締切や目標日を設定すると、2027年開始時点からの進捗率と残り秒数を並べてリアルタイム監視できます。
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-slate-500">クイック追加:</span>
+            <button type="button" data-preset="q1" class="goal-preset-btn px-2 py-1 rounded text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">第1四半期末 (3/31)</button>
+            <button type="button" data-preset="half" class="goal-preset-btn px-2 py-1 rounded text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">2027年折り返し (7/2)</button>
+          </div>
+        </div>
+
+        <form id="form-add-goal" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4">
+          <input
+            id="input-goal-title"
+            type="text"
+            maxlength="40"
+            placeholder="目標・締切タイトル（例：新サービス公開、試験日）"
+            required
+            class="sm:col-span-6 px-3 py-2 rounded-lg text-xs sm:text-sm bg-black border border-slate-800 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+          />
+          <input
+            id="input-goal-date"
+            type="datetime-local"
+            required
+            class="sm:col-span-4 px-3 py-2 rounded-lg text-xs sm:text-sm bg-black border border-slate-800 text-slate-100 font-mono-tabular focus:outline-none focus:border-cyan-400"
+          />
+          <button
+            id="btn-add-goal"
+            type="submit"
+            class="sm:col-span-2 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-black transition"
+            style="background-color: var(--accent);"
+          >
+            追加する
+          </button>
+        </form>
+
+        <div id="goal-list" class="space-y-2.5"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast-el"
+    class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200 px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-400/50 text-xs font-semibold text-white shadow-lg"
+  >
+    コピーしました
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+      var STORAGE_KEY_GOALS = 'yp2027_custom_goals_v1';
+
+      var state = {
+        tzMode: 'JST', // 'JST' or 'LOCAL'
+        aspect: 'web', // 'web' | '9:16' | '1:1'
+        bgMode: 'grid', // 'grid' | 'oled' | 'particles'
+        theme: 'cyan', // 'cyan' | 'emerald' | 'amber' | 'crimson'
+        cleanView: false,
+        soundOn: false,
+        copyPresetIdx: 0,
+        customCopy: '',
+        sweepActive: false,
+        sweepStartPerf: 0,
+        sweepDurationMs: 1250,
+        lastWholeSec: -1,
+        lastMilestoneInt: -1,
+        recTimerId: null,
+        countdownIntervalId: null,
+        goals: [],
+        shareVariant: null,
+        shareLang: window.location.pathname.indexOf('/ja') !== -1 ? 'ja' : 'en'
+      };
+
+      var THEME_HEX = {
+        cyan: '#00f0ff',
+        emerald: '#10b981',
+        amber: '#f59e0b',
+        crimson: '#ff2a5f'
+      };
+
+      // DOM Elements
+      var bodyEl = document.body;
+      var bgGridEl = document.getElementById('bg-grid-el');
+      var bgParticlesCanvas = document.getElementById('bg-particles-canvas');
+      var captureStageEl = document.getElementById('capture-stage');
+      var hdrYearLabel = document.getElementById('hdr-year-label');
+      var stageYearBadge = document.getElementById('stage-year-badge');
+      var heroYearPrefix = document.getElementById('hero-year-prefix');
+      var remYearLabel = document.getElementById('rem-year-label');
+      var currentClockDisplay = document.getElementById('current-clock-display');
+
+      var pctMajorEl = document.getElementById('pct-major');
+      var pctMinorEl = document.getElementById('pct-minor');
+      var dayOfYearBadge = document.getElementById('day-of-year-badge');
+      var mainGaugeFill = document.getElementById('main-gauge-fill');
+
+      var next1PctLabel = document.getElementById('next-1pct-label');
+      var next1PctRatio = document.getElementById('next-1pct-ratio');
+      var next1PctBar = document.getElementById('next-1pct-bar');
+      var minutePulseLabel = document.getElementById('minute-pulse-label');
+      var minutePulseBar = document.getElementById('minute-pulse-bar');
+
+      var remSecondsMain = document.getElementById('rem-seconds-main');
+      var remSecondsCenti = document.getElementById('rem-seconds-centi');
+      var remDhmsSub = document.getElementById('rem-dhms-sub');
+      var activeCatchphrase = document.getElementById('active-catchphrase');
+
+      var statElapsedSec = document.getElementById('stat-elapsed-sec');
+      var statElapsedDhms = document.getElementById('stat-elapsed-dhms');
+      var statNext1PctSec = document.getElementById('stat-next-1pct-sec');
+      var statNext1PctEta = document.getElementById('stat-next-1pct-eta');
+      var statTodayPct = document.getElementById('stat-today-pct');
+      var barTodayPct = document.getElementById('bar-today-pct');
+      var labelMonthPct = document.getElementById('label-month-pct');
+      var statMonthPct = document.getElementById('stat-month-pct');
+      var barMonthPct = document.getElementById('bar-month-pct');
+      var sharePreviewBox = document.getElementById('share-preview-box');
+
+      var milestoneBanner = document.getElementById('milestone-banner');
+      var milestoneBannerText = document.getElementById('milestone-banner-text');
+      var recCountdownOverlay = document.getElementById('rec-countdown-overlay');
+      var recCountdownNum = document.getElementById('rec-countdown-num');
+      var toastEl = document.getElementById('toast-el');
+
+      // Audio Context (synthesized tick & chime)
+      var audioCtx = null;
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playQuartzTick(isAccent) {
+        if (!state.soundOn) return;
+        try {
+          ensureAudioCtx();
+          if (!audioCtx) return;
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = isAccent ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(isAccent ? 1320 : 880, now);
+          osc.frequency.exponentialRampToValueAtTime(isAccent ? 660 : 220, now + (isAccent ? 0.09 : 0.035));
+          gain.gain.setValueAtTime(isAccent ? 0.09 : 0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (isAccent ? 0.1 : 0.04));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + (isAccent ? 0.11 : 0.045));
+        } catch (err) {
+          // Ignore audio errors when blocked
+        }
+      }
+
+      function playMilestoneChime() {
+        if (!state.soundOn) return;
+        try {
+          ensureAudioCtx();
+          if (!audioCtx) return;
+          var notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach(function (freq, idx) {
+            var now = audioCtx.currentTime + idx * 0.07;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.36);
+          });
+        } catch (err) {
+          // Ignore audio errors
+        }
+      }
+
+      // Toast helper
+      var toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'translate-y-2');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.add('opacity-0', 'translate-y-2');
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      // Safe Clipboard Copy
+      function copyToClipboard(text, successMsg) {
+        var fallback = function () {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMsg || 'コピーしました');
+          } catch (e) {
+            showToast('コピーに失敗しました');
+          }
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg || 'コピーしました');
+          }).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      // Formatting Helpers
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function formatIntCommas(n) {
+        var s = Math.max(0, Math.floor(n)).toString();
+        return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+
+      function splitDHMS(totalSeconds) {
+        var sec = Math.max(0, Math.floor(totalSeconds));
+        var d = Math.floor(sec / 86400);
+        var h = Math.floor((sec % 86400) / 3600);
+        var m = Math.floor((sec % 3600) / 60);
+        var s = sec % 60;
+        return { d: d, h: h, m: m, s: s };
+      }
+
+      // High-precision sub-millisecond clock anchor
+      var baseDateNow = Date.now();
+      var basePerfNow = performance.now();
+
+      function getNowMs() {
+        var perfElapsed = performance.now() - basePerfNow;
+        var candidate = baseDateNow + perfElapsed;
+        // Re-sync if system clock jumped by > 500ms
+        var wall = Date.now();
+        if (Math.abs(wall - candidate) > 500) {
+          baseDateNow = wall;
+          basePerfNow = performance.now();
+          return wall;
+        }
+        return candidate;
+      }
+
+      function computeMetrics(nowMs) {
+        var year, startMs, endMs, dayStartMs, dayEndMs, monthStartMs, monthEndMs;
+        var monthNum, dateNum, hours, minutes, seconds, dayOfWeekIdx;
+
+        if (state.tzMode === 'JST') {
+          var jstDate = new Date(nowMs + JST_OFFSET_MS);
+          year = jstDate.getUTCFullYear();
+          monthNum = jstDate.getUTCMonth();
+          dateNum = jstDate.getUTCDate();
+          hours = jstDate.getUTCHours();
+          minutes = jstDate.getUTCMinutes();
+          seconds = jstDate.getUTCSeconds();
+          dayOfWeekIdx = jstDate.getUTCDay();
+
+          startMs = Date.UTC(year, 0, 1, 0, 0, 0, 0) - JST_OFFSET_MS;
+          endMs = Date.UTC(year + 1, 0, 1, 0, 0, 0, 0) - JST_OFFSET_MS;
+          dayStartMs = Date.UTC(year, monthNum, dateNum, 0, 0, 0, 0) - JST_OFFSET_MS;
+          dayEndMs = Date.UTC(year, monthNum, dateNum + 1, 0, 0, 0, 0) - JST_OFFSET_MS;
+          monthStartMs = Date.UTC(year, monthNum, 1, 0, 0, 0, 0) - JST_OFFSET_MS;
+          monthEndMs = Date.UTC(year, monthNum + 1, 1, 0, 0, 0, 0) - JST_OFFSET_MS;
+        } else {
+          var locDate = new Date(nowMs);
+          year = locDate.getFullYear();
+          monthNum = locDate.getMonth();
+          dateNum = locDate.getDate();
+          hours = locDate.getHours();
+          minutes = locDate.getMinutes();
+          seconds = locDate.getSeconds();
+          dayOfWeekIdx = locDate.getDay();
+
+          startMs = new Date(year, 0, 1, 0, 0, 0, 0).getTime();
+          endMs = new Date(year + 1, 0, 1, 0, 0, 0, 0).getTime();
+          dayStartMs = new Date(year, monthNum, dateNum, 0, 0, 0, 0).getTime();
+          dayEndMs = new Date(year, monthNum, dateNum + 1, 0, 0, 0, 0).getTime();
+          monthStartMs = new Date(year, monthNum, 1, 0, 0, 0, 0).getTime();
+          monthEndMs = new Date(year, monthNum + 1, 1, 0, 0, 0, 0).getTime();
+        }
+
+        var totalMs = endMs - startMs;
+        var elapsedMs = Math.max(0, Math.min(totalMs, nowMs - startMs));
+        var remainingMs = Math.max(0, totalMs - elapsedMs);
+        var pct = (elapsedMs / totalMs) * 100;
+
+        var totalDays = Math.round(totalMs / 86400000);
+        var dayOfYear = Math.min(totalDays, Math.floor(elapsedMs / 86400000) + 1);
+
+        var nextIntPct = Math.min(100, Math.floor(pct) + 1);
+        var prevIntPct = Math.floor(pct);
+        var segmentRatio = (pct - prevIntPct) * 100;
+        var next1PctTargetMs = startMs + (nextIntPct / 100) * totalMs;
+        var next1PctRemSec = Math.max(0, Math.ceil((next1PctTargetMs - nowMs) / 1000));
+
+        var dayPct = ((nowMs - dayStartMs) / (dayEndMs - dayStartMs)) * 100;
+        var monthPct = ((nowMs - monthStartMs) / (monthEndMs - monthStartMs)) * 100;
+
+        var minuteMs = ((nowMs - dayStartMs) % 60000 + 60000) % 60000;
+
+        return {
+          year: year,
+          startMs: startMs,
+          endMs: endMs,
+          totalMs: totalMs,
+          elapsedMs: elapsedMs,
+          remainingMs: remainingMs,
+          pct: pct,
+          totalDays: totalDays,
+          dayOfYear: dayOfYear,
+          nextIntPct: nextIntPct,
+          segmentRatio: segmentRatio,
+          next1PctRemSec: next1PctRemSec,
+          next1PctTargetMs: next1PctTargetMs,
+          dayPct: Math.max(0, Math.min(100, dayPct)),
+          monthPct: Math.max(0, Math.min(100, monthPct)),
+          monthNum: monthNum + 1,
+          dateNum: dateNum,
+          hours: hours,
+          minutes: minutes,
+          seconds: seconds,
+          dayOfWeekIdx: dayOfWeekIdx,
+          minuteSec: minuteMs / 1000
+        };
+      }
+
+      function formatEtaTimestamp(targetMs) {
+        var d = state.tzMode === 'JST' ? new Date(targetMs + JST_OFFSET_MS) : new Date(targetMs);
+        var m = state.tzMode === 'JST' ? d.getUTCMonth() + 1 : d.getMonth() + 1;
+        var day = state.tzMode === 'JST' ? d.getUTCDate() : d.getDate();
+        var h = state.tzMode === 'JST' ? d.getUTCHours() : d.getHours();
+        var min = state.tzMode === 'JST' ? d.getUTCMinutes() : d.getMinutes();
+        return pad2(m) + '/' + pad2(day) + ' ' + pad2(h) + ':' + pad2(min) + ' 到達';
+      }
+
+      // Sweep Intro Trigger
+      function triggerSweepIntro() {
+        state.sweepActive = true;
+        state.sweepStartPerf = performance.now();
+      }
+
+      // Milestone Alert Banner
+      function triggerMilestoneEffect(labelPctText) {
+        milestoneBannerText.textContent = labelPctText;
+        milestoneBanner.classList.remove('hidden');
+        captureStageEl.classList.remove('milestone-active');
+        void captureStageEl.offsetWidth;
+        captureStageEl.classList.add('milestone-active');
+        playMilestoneChime();
+      }
+
+      // Build Catchphrase String (objective telemetry facts only)
+      function getCatchphraseText(m) {
+        if (state.customCopy.trim().length > 0) {
+          return state.customCopy.trim();
+        }
+        if (state.shareLang === 'en') {
+          if (state.copyPresetIdx === 1) return formatIntCommas(Math.floor(m.elapsedMs / 1000)) + ' seconds elapsed in ' + m.year;
+          if (state.copyPresetIdx === 2) return 'Halfway through ' + m.year + ' is coming.';
+          if (state.copyPresetIdx === 3) return '1% of the year = ' + (m.totalDays * 24 / 100).toFixed(2) + ' hours';
+          return formatIntCommas(m.next1PctRemSec) + ' seconds until ' + m.nextIntPct + '% of ' + m.year + ' is gone';
+        }
+        if (state.copyPresetIdx === 0) {
+          return '次の ' + m.nextIntPct + '% 到達まで、あと ' + formatIntCommas(m.next1PctRemSec) + ' 秒（' + formatEtaTimestamp(m.next1PctTargetMs) + '）';
+        }
+        if (state.copyPresetIdx === 1) {
+          return m.year + '年開始から ' + formatIntCommas(Math.floor(m.elapsedMs / 1000)) + ' 秒経過 ／ 全 ' + formatIntCommas(Math.round(m.totalMs / 1000)) + ' 秒';
+        }
+        if (state.copyPresetIdx === 2) {
+          var halfTargetMs = m.startMs + m.totalMs * 0.5;
+          var halfRemSec = Math.ceil((halfTargetMs - (m.startMs + m.elapsedMs)) / 1000);
+          if (halfRemSec > 0) {
+            return m.year + '年の折り返し（50.00%）まで、あと ' + formatIntCommas(halfRemSec) + ' 秒';
+          }
+          return m.year + '年の折り返し（50.00%）から ' + formatIntCommas(Math.abs(halfRemSec)) + ' 秒経過';
+        }
+        var onePctSec = Math.round(m.totalMs / 100000);
+        var onePctHours = (m.totalDays * 24 / 100).toFixed(2);
+        return '年間の 1% ＝ ' + onePctHours + ' 時間（' + formatIntCommas(onePctSec) + ' 秒）';
+      }
+
+      function pickShareVariant(m) {
+        var hour = new Date().getHours();
+        var conn = navigator.connection || {};
+        var slow = conn.saveData || /2g/.test(conn.effectiveType || '') || (conn.downlink && conn.downlink < 1);
+        if (m.next1PctRemSec <= 3600) return 'milestone';
+        if (slow) return 'minimal';
+        if (hour < 5) return 'self';
+        if (hour < 11) return 'declaration';
+        if (hour >= 22) return 'question';
+        var pool = ['factual','self','declaration','question','factual','self'];
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      function buildShareText(m) {
+        if (!state.shareVariant) state.shareVariant = pickShareVariant(m);
+        var pct4 = m.pct.toFixed(4);
+        var rem = formatIntCommas(Math.ceil(m.remainingMs / 1000));
+        var next = formatIntCommas(Math.ceil(m.next1PctRemSec));
+        var lineEl = document.getElementById('input-share-line');
+        var line = lineEl ? lineEl.value.trim() : '';
+        var ja = {
+          factual: m.year + '年はすでに【' + pct4 + '%】終了しました。残り時間はあと【' + rem + '秒】です。',
+          self: m.year + '年、もう【' + pct4 + '%】終わった。まだ何もしてない。残り【' + rem + '秒】。',
+          declaration: '残り【' + rem + '秒】で、今年やることをやる。' + m.year + '年は【' + pct4 + '%】終了。',
+          question: m.year + '年は【' + pct4 + '%】終了。あなたはもう何をした？残り【' + rem + '秒】。',
+          milestone: '次の1%まで、あと【' + next + '秒】。' + m.year + '年は【' + pct4 + '%】終了。',
+          minimal: m.year + '年【' + pct4 + '%】終了。'
+        };
+        var en = {
+          factual: m.year + ' is already ' + pct4 + '% over. ' + rem + ' seconds left.',
+          self: m.year + ' is ' + pct4 + '% over and I have done nothing yet. ' + rem + ' seconds left.',
+          declaration: m.year + ' is ' + pct4 + '% over. I have ' + rem + ' seconds to do what I said I would.',
+          question: m.year + ' is ' + pct4 + '% over. What have you done so far? ' + rem + ' seconds left.',
+          milestone: 'Only ' + next + ' seconds until the next 1% of ' + m.year + ' is gone.',
+          minimal: m.year + ': ' + pct4 + '% over.'
+        };
+        var text = (state.shareLang === 'ja' ? ja : en)[state.shareVariant];
+        if (line) text += ' ' + line;
+        text += state.shareLang === 'ja' ? ' #' + m.year + '年カウントダウン #' + m.year + '進捗率' : ' #' + m.year + 'Progress';
+        return text;
+      }
+
+      // Goals Persistence & Rendering
+      function loadGoals() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY_GOALS);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.goals = parsed;
+              return;
+            }
+          }
+        } catch (e) {
+          // Fallback to default sample goal in memory
+        }
+        state.goals = [
+          {
+            id: 'default-half',
+            title: '2027年 折り返し地点（上半期完了）',
+            targetIso: '2027-07-02T12:00'
+          }
+        ];
+      }
+
+      function saveGoals() {
+        try {
+          localStorage.setItem(STORAGE_KEY_GOALS, JSON.stringify(state.goals));
+        } catch (e) {
+          // Ignore storage quota errors in sandboxed preview
+        }
+      }
+
+      var goalListEl = document.getElementById('goal-list');
+
+      function renderGoalsStructure() {
+        if (!state.goals.length) {
+          goalListEl.innerHTML = '<div class="text-xs text-slate-500 py-3 text-center border border-dashed border-slate-800 rounded-xl">目標を追加すると、2027年進捗と並べて残り秒数をリアルタイム表示します。</div>';
+          return;
+        }
+        var html = '';
+        state.goals.forEach(function (g) {
+          var safeTitle = g.title.replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+          html +=
+            '<div class="p-3.5 rounded-xl bg-black/80 border border-slate-800/90 flex flex-col gap-2" data-goal-row="' + g.id + '">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="font-bold text-xs sm:text-sm text-slate-100 truncate">' + safeTitle + '</div>' +
+                '<div class="flex items-center gap-2 shrink-0">' +
+                  '<span class="font-mono-tabular text-[11px] text-slate-400">' + g.targetIso.replace('T', ' ') + '</span>' +
+                  '<button type="button" data-delete-goal="' + g.id + '" class="text-xs text-slate-400 hover:text-rose-400 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">削除</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-baseline justify-between gap-2 flex-wrap">' +
+                '<span class="font-mono-tabular text-xs sm:text-sm font-bold accent-text" data-goal-pct="' + g.id + '">0.0000% 経過</span>' +
+                '<span class="font-mono-tabular text-xs text-slate-300" data-goal-rem="' + g.id + '">残り -- 秒</span>' +
+              '</div>' +
+              '<div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">' +
+                '<div class="h-full rounded-full" data-goal-bar="' + g.id + '" style="width: 0%; background-color: var(--accent);"></div>' +
+              '</div>' +
+            '</div>';
+        });
+        goalListEl.innerHTML = html;
+      }
+
+      function updateGoalsLive(nowMs, yearStartMs) {
+        if (!state.goals.length) return;
+        state.goals.forEach(function (g) {
+          var targetMs = new Date(g.targetIso).getTime();
+          if (isNaN(targetMs)) return;
+          var spanMs = Math.max(1000, targetMs - yearStartMs);
+          var pct = Math.max(0, Math.min(100, ((nowMs - yearStartMs) / spanMs) * 100));
+          var remSec = Math.max(0, Math.ceil((targetMs - nowMs) / 1000));
+          var dhms = splitDHMS(remSec);
+
+          var pctNode = goalListEl.querySelector('[data-goal-pct="' + g.id + '"]');
+          var remNode = goalListEl.querySelector('[data-goal-rem="' + g.id + '"]');
+          var barNode = goalListEl.querySelector('[data-goal-bar="' + g.id + '"]');
+
+          if (pctNode) pctNode.textContent = pct.toFixed(5) + '% 終了';
+          if (remNode) {
+            remNode.textContent = remSec > 0
+              ? '残り ' + formatIntCommas(remSec) + ' 秒 (' + dhms.d + '日 ' + pad2(dhms.h) + '時間 ' + pad2(dhms.m) + '分)'
+              : '到達済み';
+          }
+          if (barNode) barNode.style.width = Math.max(0.4, pct).toFixed(3) + '%';
+        });
+      }
+
+      // Main 60fps Loop
+      var WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+      var latestMetrics = null;
+
+      function renderFrame() {
+        var nowMs = getNowMs();
+        var m = computeMetrics(nowMs);
+        latestMetrics = m;
+
+        // Sweep Intro interpolation
+        var displayPct = m.pct;
+        if (state.sweepActive) {
+          var t = (performance.now() - state.sweepStartPerf) / state.sweepDurationMs;
+          if (t >= 1) {
+            state.sweepActive = false;
+          } else {
+            var easeOut = 1 - Math.pow(1 - t, 3);
+            displayPct = m.pct * easeOut;
+          }
+        }
+
+        // Year labels
+        var yStr = String(m.year);
+        if (hdrYearLabel.textContent !== yStr) {
+          hdrYearLabel.textContent = yStr;
+          stageYearBadge.textContent = yStr;
+          heroYearPrefix.textContent = yStr;
+          remYearLabel.textContent = yStr;
+        }
+
+        // Clock
+        var tzSuffix = state.tzMode === 'JST' ? 'JST' : 'LOCAL';
+        var clockStr =
+          m.year + '.' + pad2(m.monthNum) + '.' + pad2(m.dateNum) +
+          ' (' + WEEKDAYS[m.dayOfWeekIdx] + ') ' +
+          pad2(m.hours) + ':' + pad2(m.minutes) + ':' + pad2(m.seconds) + ' ' + tzSuffix;
+        if (currentClockDisplay.textContent !== clockStr) {
+          currentClockDisplay.textContent = clockStr;
+        }
+
+        // 8-decimal split percentage
+        var pctStr = displayPct.toFixed(8);
+        var dotIdx = pctStr.indexOf('.');
+        var majorPart = pctStr.slice(0, dotIdx + 3); // e.g. "0.10"
+        var minorPart = pctStr.slice(dotIdx + 3);    // e.g. "851402"
+        pctMajorEl.textContent = majorPart;
+        pctMinorEl.textContent = minorPart;
+
+        // Main Progress Gauge (keep minimum 0.45% visual width so glowing cursor head is always crisp)
+        var visualWidth = state.sweepActive
+          ? Math.max(0.2, Math.min(100, (displayPct / Math.max(0.0001, m.pct)) * Math.max(1.2, m.pct)))
+          : Math.max(0.45, Math.min(100, displayPct));
+        mainGaugeFill.style.width = visualWidth.toFixed(4) + '%';
+
+        // Day of year
+        dayOfYearBadge.textContent = state.shareLang === 'ja' ? m.totalDays + '日中 第' + m.dayOfYear + '日目' : 'Day ' + m.dayOfYear + ' of ' + m.totalDays;
+
+        // Next 1% micro bar
+        next1PctLabel.textContent = '次の1% (' + m.nextIntPct + '.00%) 区間進捗';
+        next1PctRatio.textContent = m.segmentRatio.toFixed(3) + '%';
+        next1PctBar.style.width = Math.max(0.5, m.segmentRatio).toFixed(3) + '%';
+
+        // Minute pulse bar (visibly moves even in a 5-second Shorts clip)
+        minutePulseLabel.textContent = m.minuteSec.toFixed(1) + 's / 60s';
+        minutePulseBar.style.width = ((m.minuteSec / 60) * 100).toFixed(2) + '%';
+
+        // Remaining seconds + centiseconds
+        var remTotalSecFloat = m.remainingMs / 1000;
+        var remWholeSec = Math.floor(remTotalSecFloat);
+        var remCenti = Math.floor((remTotalSecFloat - remWholeSec) * 100);
+        remSecondsMain.textContent = formatIntCommas(remWholeSec);
+        remSecondsCenti.textContent = '.' + pad2(remCenti);
+
+        var remParts = splitDHMS(Math.ceil(remTotalSecFloat));
+        remDhmsSub.textContent =
+          state.shareLang === 'ja' ? '残り ' + remParts.d + '日 ' + pad2(remParts.h) + '時間 ' + pad2(remParts.m) + '分 ' + pad2(remParts.s) + '秒' : remParts.d + 'd ' + pad2(remParts.h) + 'h ' + pad2(remParts.m) + 'm ' + pad2(remParts.s) + 's left';
+
+        // Per-second pulse & audio tick
+        if (state.lastWholeSec !== remWholeSec) {
+          if (state.lastWholeSec !== -1) {
+            var isHundred = remWholeSec % 100 === 0;
+            playQuartzTick(isHundred);
+            captureStageEl.classList.remove('pulse-tick');
+            void captureStageEl.offsetWidth;
+            captureStageEl.classList.add('pulse-tick');
+          }
+          state.lastWholeSec = remWholeSec;
+
+          // Update secondary telemetry once per second for peak efficiency
+          var elSec = Math.floor(m.elapsedMs / 1000);
+          var elParts = splitDHMS(elSec);
+          statElapsedSec.textContent = formatIntCommas(elSec) + ' 秒';
+          statElapsedDhms.textContent = elParts.d + '日 ' + pad2(elParts.h) + '時間 ' + pad2(elParts.m) + '分 ' + pad2(elParts.s) + '秒';
+
+          statNext1PctSec.textContent = formatIntCommas(m.next1PctRemSec) + ' 秒';
+          statNext1PctEta.textContent = formatEtaTimestamp(m.next1PctTargetMs);
+
+          statTodayPct.textContent = m.dayPct.toFixed(4) + '%';
+          barTodayPct.style.width = m.dayPct.toFixed(2) + '%';
+
+          labelMonthPct.textContent = '今月（' + m.monthNum + '月）の終了率';
+          statMonthPct.textContent = m.monthPct.toFixed(4) + '%';
+          barMonthPct.style.width = Math.max(0.4, m.monthPct).toFixed(2) + '%';
+
+          activeCatchphrase.textContent = getCatchphraseText(m);
+          var shareTextNow = buildShareText(m);
+          sharePreviewBox.textContent = shareTextNow;
+          var variantPreview = document.getElementById('share-variant-preview');
+          if (variantPreview) variantPreview.textContent = shareTextNow;
+
+          // Real-time integer % milestone check
+          var curIntPct = Math.floor(m.pct);
+          if (state.lastMilestoneInt !== -1 && curIntPct > state.lastMilestoneInt) {
+            triggerMilestoneEffect(m.year + '年の終了率が ' + curIntPct + '.00000000% に到達しました！');
+          }
+          state.lastMilestoneInt = curIntPct;
+        }
+
+        updateGoalsLive(nowMs, m.startMs);
+        requestAnimationFrame(renderFrame);
+      }
+
+      // Particle Canvas Animation
+      var particles = [];
+      var particleRafId = null;
+
+      function initParticles() {
+        var ctx = bgParticlesCanvas.getContext('2d');
+        function resize() {
+          bgParticlesCanvas.width = window.innerWidth;
+          bgParticlesCanvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        particles = [];
+        for (var i = 0; i < 48; i++) {
+          particles.push({
+            x: Math.random() * bgParticlesCanvas.width,
+            y: Math.random() * bgParticlesCanvas.height,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: -0.2 - Math.random() * 0.45,
+            r: 1 + Math.random() * 1.8,
+            a: 0.2 + Math.random() * 0.55
+          });
+        }
+
+        function drawParticles() {
+          if (state.bgMode !== 'particles') {
+            particleRafId = null;
+            return;
+          }
+          ctx.clearRect(0, 0, bgParticlesCanvas.width, bgParticlesCanvas.height);
+          var hex = THEME_HEX[state.theme] || '#00f0ff';
+          particles.forEach(function (p) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.y < -5) p.y = bgParticlesCanvas.height + 5;
+            if (p.x < -5) p.x = bgParticlesCanvas.width + 5;
+            if (p.x > bgParticlesCanvas.width + 5) p.x = -5;
+            ctx.globalAlpha = p.a;
+            ctx.fillStyle = hex;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          particleRafId = requestAnimationFrame(drawParticles);
+        }
+
+        drawParticles.start = function () {
+          if (!particleRafId) {
+            particleRafId = requestAnimationFrame(drawParticles);
+          }
+        };
+        return drawParticles;
+      }
+
+      var particleLoop = initParticles();
+
+      // Snapshot PNG Generator (16:9 OGP & 9:16 Stories)
+      function downloadSnapshotPng(isVertical) {
+        if (!latestMetrics) return;
+        var m = latestMetrics;
+        var w = isVertical ? 1080 : 1200;
+        var h = isVertical ? 1920 : 630;
+        var cvs = document.createElement('canvas');
+        cvs.width = w;
+        cvs.height = h;
+        var ctx = cvs.getContext('2d');
+        var accent = THEME_HEX[state.theme] || '#00f0ff';
+
+        // Background
+        ctx.fillStyle = '#030508';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle cyber grid
+        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+        ctx.lineWidth = 1;
+        for (var gx = 0; gx < w; gx += 48) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (var gy = 0; gy < h; gy += 48) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+
+        // Outer neon frame
+        var pad = isVertical ? 72 : 48;
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+        ctx.globalAlpha = 1;
+
+        var cx = w / 2;
+        var centerY = h / 2;
+
+        // Top badge
+        ctx.fillStyle = accent;
+        ctx.font = 'bold ' + (isVertical ? '28px' : '22px') + ' monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('LIVE BREAKING // ' + m.year + ' YEAR PROGRESS', cx, isVertical ? 260 : 115);
+
+        // Lead label
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold ' + (isVertical ? '42px' : '30px') + ' sans-serif';
+        ctx.fillText(m.year + '年はすでに', cx, isVertical ? 470 : 185);
+
+        // Giant Percentage
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 ' + (isVertical ? '122px' : '96px') + ' monospace';
+        ctx.fillText(m.pct.toFixed(6) + '%', cx, isVertical ? 630 : 295);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold ' + (isVertical ? '42px' : '30px') + ' sans-serif';
+        ctx.fillText('終了しました。', cx, isVertical ? 730 : 350);
+
+        // Progress Bar
+        var barW = w - pad * 3.2;
+        var barH = isVertical ? 54 : 36;
+        var barX = (w - barW) / 2;
+        var barY = isVertical ? 840 : 395;
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(barX, barY, barW, barH);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(barX, barY, barW, barH);
+
+        var fillW = Math.max(14, (m.pct / 100) * barW);
+        ctx.fillStyle = accent;
+        ctx.fillRect(barX, barY, fillW, barH);
+
+        // Remaining seconds
+        var remWhole = formatIntCommas(Math.ceil(m.remainingMs / 1000));
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 ' + (isVertical ? '34px' : '22px') + ' sans-serif';
+        ctx.fillText('残された時間はあと', cx, isVertical ? 1050 : 485);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold ' + (isVertical ? '76px' : '48px') + ' monospace';
+        ctx.fillText(remWhole + ' 秒', cx, isVertical ? 1155 : 542);
+
+        // Catchphrase footer
+        ctx.fillStyle = accent;
+        ctx.font = '600 ' + (isVertical ? '32px' : '20px') + ' sans-serif';
+        ctx.fillText(getCatchphraseText(m), cx, isVertical ? 1420 : 572);
+
+        // Timestamp
+        ctx.fillStyle = '#64748b';
+        ctx.font = (isVertical ? '24px' : '16px') + ' monospace';
+        ctx.fillText(currentClockDisplay.textContent + ' | ' + m.totalDays + '日中 第' + m.dayOfYear + '日目', cx, isVertical ? 1740 : 148);
+
+        var link = document.createElement('a');
+        link.download = '2027-progress-' + (isVertical ? '9x16' : '16x9') + '.png';
+        link.href = cvs.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('スナップショット画像を保存しました');
+      }
+
+      // Clean View Toggle
+      var btnExitClean = document.getElementById('btn-exit-clean');
+
+      function setCleanView(active) {
+        state.cleanView = active;
+        if (active) {
+          bodyEl.classList.add('clean-view');
+          btnExitClean.classList.remove('hidden');
+        } else {
+          bodyEl.classList.remove('clean-view');
+          btnExitClean.classList.add('hidden');
+          if (state.recTimerId) {
+            clearTimeout(state.recTimerId);
+            state.recTimerId = null;
+          }
+        }
+      }
+
+      // Recording Assist (3-2-1 Countdown -> Clean View + Optional Sweep -> Auto Restore)
+      function startRecAssist(durationSec) {
+        if (state.countdownIntervalId) {
+          clearInterval(state.countdownIntervalId);
+          state.countdownIntervalId = null;
+        }
+        if (state.recTimerId) {
+          clearTimeout(state.recTimerId);
+          state.recTimerId = null;
+        }
+        var count = 3;
+        recCountdownNum.textContent = String(count);
+        recCountdownOverlay.classList.remove('hidden');
+        playQuartzTick(true);
+
+        state.countdownIntervalId = setInterval(function () {
+          count -= 1;
+          if (count > 0) {
+            recCountdownNum.textContent = String(count);
+            playQuartzTick(false);
+          } else {
+            clearInterval(state.countdownIntervalId);
+            state.countdownIntervalId = null;
+            recCountdownOverlay.classList.add('hidden');
+            setCleanView(true);
+            var chkSweep = document.getElementById('chk-sweep-intro');
+            if (chkSweep && chkSweep.checked) {
+              triggerSweepIntro();
+            }
+            state.recTimerId = setTimeout(function () {
+              setCleanView(false);
+              showToast(durationSec + '秒の録画演出が完了しました');
+            }, durationSec * 1000);
+          }
+        }, 850);
+      }
+
+      // Wire Controls
+      document.getElementById('btn-clean-view').addEventListener('click', function () {
+        setCleanView(true);
+        showToast('Escキーまたは右上ボタンで通常表示に戻ります');
+      });
+
+      btnExitClean.addEventListener('click', function () {
+        setCleanView(false);
+      });
+
+      document.getElementById('btn-rec-5').addEventListener('click', function () {
+        startRecAssist(5);
+      });
+
+      document.getElementById('btn-rec-15').addEventListener('click', function () {
+        startRecAssist(15);
+      });
+
+      document.getElementById('btn-tz-toggle').addEventListener('click', function () {
+        state.tzMode = state.tzMode === 'JST' ? 'LOCAL' : 'JST';
+        this.textContent = state.tzMode === 'JST' ? 'JST (UTC+9)' : 'ローカル時刻';
+        state.lastWholeSec = -1;
+        showToast('基準時刻を ' + this.textContent + ' に切り替えました');
+      });
+
+      document.getElementById('btn-sound-toggle').addEventListener('click', function () {
+        state.soundOn = !state.soundOn;
+        ensureAudioCtx();
+        var labelEl = document.getElementById('label-sound-state');
+        labelEl.textContent = state.soundOn ? 'SE ON' : 'SE OFF';
+        this.classList.toggle('ctrl-pill-active', state.soundOn);
+        if (state.soundOn) playQuartzTick(true);
+      });
+
+      // Aspect Ratio Buttons
+      var aspectBtns = document.querySelectorAll('.aspect-btn');
+      aspectBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-aspect');
+          state.aspect = mode;
+          aspectBtns.forEach(function (b) { b.classList.remove('ctrl-pill-active'); });
+          btn.classList.add('ctrl-pill-active');
+          captureStageEl.classList.remove('aspect-916', 'aspect-11');
+          if (mode === '9:16') captureStageEl.classList.add('aspect-916');
+          if (mode === '1:1') captureStageEl.classList.add('aspect-11');
+        });
+      });
+
+      // Background Mode Buttons
+      var bgBtns = document.querySelectorAll('.bg-mode-btn');
+      bgBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-bg');
+          state.bgMode = mode;
+          bgBtns.forEach(function (b) { b.classList.remove('ctrl-pill-active'); });
+          btn.classList.add('ctrl-pill-active');
+
+          bodyEl.classList.toggle('bg-oled', mode === 'oled');
+          bgGridEl.classList.toggle('hidden', mode !== 'grid');
+          bgParticlesCanvas.classList.toggle('hidden', mode !== 'particles');
+          if (mode === 'particles') {
+            particleLoop.start();
+          }
+        });
+      });
+
+      // Theme Color Buttons
+      var themeBtns = document.querySelectorAll('.theme-btn');
+      themeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var theme = btn.getAttribute('data-theme');
+          state.theme = theme;
+          bodyEl.setAttribute('data-accent', theme);
+          themeBtns.forEach(function (b) {
+            b.classList.remove('ring-2', 'ring-white/80');
+            b.classList.add('opacity-70');
+          });
+          btn.classList.add('ring-2', 'ring-white/80');
+          btn.classList.remove('opacity-70');
+        });
+      });
+
+      // Copy Preset & Custom Input
+      var copyPresetBtns = document.querySelectorAll('.copy-preset-btn');
+      var inputCustomCopy = document.getElementById('input-custom-copy');
+
+      copyPresetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.copyPresetIdx = parseInt(btn.getAttribute('data-copy-idx'), 10) || 0;
+          state.customCopy = '';
+          inputCustomCopy.value = '';
+          copyPresetBtns.forEach(function (b) { b.classList.remove('ctrl-pill-active'); });
+          btn.classList.add('ctrl-pill-active');
+          if (latestMetrics) activeCatchphrase.textContent = getCatchphraseText(latestMetrics);
+        });
+      });
+
+      inputCustomCopy.addEventListener('input', function () {
+        state.customCopy = inputCustomCopy.value;
+        if (latestMetrics) activeCatchphrase.textContent = getCatchphraseText(latestMetrics);
+      });
+
+      document.getElementById('btn-clear-copy').addEventListener('click', function () {
+        state.customCopy = '';
+        inputCustomCopy.value = '';
+        if (latestMetrics) activeCatchphrase.textContent = getCatchphraseText(latestMetrics);
+      });
+
+      document.getElementById('btn-replay-sweep').addEventListener('click', function () {
+        triggerSweepIntro();
+      });
+
+      document.getElementById('btn-demo-milestone').addEventListener('click', function () {
+        var y = latestMetrics ? latestMetrics.year : 2027;
+        var nextP = latestMetrics ? latestMetrics.nextIntPct : 1;
+        triggerMilestoneEffect('【演出プレビュー】' + y + '年の終了率が ' + nextP + '.00000000% に到達しました！');
+      });
+
+      document.getElementById('btn-close-milestone').addEventListener('click', function () {
+        milestoneBanner.classList.add('hidden');
+      });
+
+      document.getElementById('btn-toggle-advanced').addEventListener('click', function () {
+        document.body.classList.toggle('show-advanced');
+        this.textContent = document.body.classList.contains('show-advanced') ? '詳細設定を閉じる' : '詳細設定';
+      });
+
+      document.getElementById('btn-shuffle-share').addEventListener('click', function () {
+        var variants = ['factual','self','declaration','question','milestone','minimal'];
+        var cur = variants.indexOf(state.shareVariant);
+        state.shareVariant = variants[(cur + 1 + Math.floor(Math.random() * (variants.length - 1))) % variants.length];
+      });
+      var langBtn = document.getElementById('btn-toggle-lang');
+      function syncLangBtn() { langBtn.textContent = state.shareLang === 'ja' ? 'EN' : '日本語'; }
+      syncLangBtn();
+      langBtn.addEventListener('click', function () {
+        window.location.href = state.shareLang === 'ja' ? '../' : 'ja/';
+      });
+
+      // Share & Snapshot Export
+      function shareToX() {
+        if (!latestMetrics) return;
+        var text = buildShareText(latestMetrics);
+        var pageUrl = window.location.href;
+        var shareUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
+        if (/^https?:\/\//i.test(pageUrl) && pageUrl.indexOf('github.io') !== -1) {
+          shareUrl += '&url=' + encodeURIComponent(pageUrl);
+        }
+        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      }
+      document.getElementById('btn-share-x').addEventListener('click', shareToX);
+      document.getElementById('btn-share-x-hero').addEventListener('click', shareToX);
+
+      document.getElementById('btn-copy-text').addEventListener('click', function () {
+        if (!latestMetrics) return;
+        var text = buildShareText(latestMetrics);
+        if (/^https?:\/\//i.test(window.location.href) && window.location.href.indexOf('github.io') !== -1) {
+          text += ' ' + window.location.href;
+        }
+        copyToClipboard(text, '速報テキストをコピーしました');
+      });
+
+      document.getElementById('btn-dl-ogp').addEventListener('click', function () {
+        downloadSnapshotPng(false);
+      });
+
+      document.getElementById('btn-dl-story').addEventListener('click', function () {
+        downloadSnapshotPng(true);
+      });
+
+      // Custom Goals Form & Presets
+      var inputGoalTitle = document.getElementById('input-goal-title');
+      var inputGoalDate = document.getElementById('input-goal-date');
+      inputGoalDate.value = '2027-03-31T23:59';
+
+      document.getElementById('form-add-goal').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var title = inputGoalTitle.value.trim();
+        var dt = inputGoalDate.value;
+        if (!title || !dt) return;
+        state.goals.unshift({
+          id: 'g-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          title: title,
+          targetIso: dt
+        });
+        saveGoals();
+        renderGoalsStructure();
+        inputGoalTitle.value = '';
+        showToast('目標カウントダウンを追加しました');
+      });
+
+      document.querySelectorAll('.goal-preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = btn.getAttribute('data-preset');
+          var y = latestMetrics ? latestMetrics.year : 2027;
+          var item = p === 'q1'
+            ? { title: y + '年 第1四半期末 (3月末)', targetIso: y + '-03-31T23:59' }
+            : { title: y + '年 折り返し地点 (上半期完了)', targetIso: y + '-07-02T12:00' };
+          state.goals.unshift({
+            id: 'g-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            title: item.title,
+            targetIso: item.targetIso
+          });
+          saveGoals();
+          renderGoalsStructure();
+          showToast('「' + item.title + '」を追加しました');
+        });
+      });
+
+      goalListEl.addEventListener('click', function (e) {
+        var delBtn = e.target.closest('[data-delete-goal]');
+        if (!delBtn) return;
+        var targetId = delBtn.getAttribute('data-delete-goal');
+        state.goals = state.goals.filter(function (g) { return g.id !== targetId; });
+        saveGoals();
+        renderGoalsStructure();
+        showToast('目標を削除しました');
+      });
+
+      // Keyboard Shortcuts (Esc exits Clean View / Modal, 'c' toggles Clean View)
+      document.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+        if (e.key === 'Escape') {
+          if (state.cleanView) {
+            setCleanView(false);
+          }
+        } else if (e.key === 'c' || e.key === 'C') {
+          setCleanView(!state.cleanView);
+        }
+      });
+
+      // Initialize Lucide icons safely
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      loadGoals();
+      renderGoalsStructure();
+      triggerSweepIntro();
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>
