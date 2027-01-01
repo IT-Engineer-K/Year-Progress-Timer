@@ -1117,7 +1117,8 @@
         var line = lineEl ? lineEl.value.trim() : '';
         var text = fillTpl(locale()[state.shareVariant], vals);
         if (line) text += ' ' + line;
-        text += state.shareLang === 'ja' ? ' #' + m.year + '年カウントダウン #' + m.year + '進捗率' : ' #' + m.year + 'Progress';
+        var liveLine = state.shareLang === 'ja' ? '次の1%までの秒数は、リンク先で動いてる。' : 'The countdown to the next 1% is moving live at the link.';
+        text += ' ' + liveLine + (state.shareLang === 'ja' ? ' #' + m.year + '進捗率' : ' #' + m.year + 'Progress');
         return text;
       }
       // Goals Persistence & Rendering
