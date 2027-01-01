@@ -345,15 +345,6 @@
           <span id="label-sound-state">SE OFF</span>
         </button>
 
-        <button
-          id="btn-gh-guide"
-          type="button"
-          class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1 transition"
-          title="GitHub Pagesへのデプロイ手順を表示"
-        >
-          <i data-lucide="github" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">GitHub Pages手順</span>
-        </button>
       </div>
     </div>
 
@@ -734,42 +725,6 @@
       </section>
     </div>
   </main>
-
-  <!-- GitHub Pages Deployment Guide Modal -->
-  <div id="modal-gh-guide" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="max-w-lg w-full rounded-2xl bg-slate-950 border border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="github" class="w-5 h-5 accent-text"></i>
-          <span>GitHub Pages 最速デプロイ手順</span>
-        </h3>
-        <button id="btn-close-gh-modal" type="button" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded bg-slate-900">
-          閉じる
-        </button>
-      </div>
-
-      <p class="text-xs text-slate-300 leading-relaxed">
-        単一HTML完結（ビルド不要）で設計しているため、リポジトリのルートに <code class="text-cyan-300">index.html</code> を置いて push するだけで公開できます。同梱のZIPを展開した場合は以下のコマンドで即公開可能です。
-      </p>
-
-      <pre id="gh-cmd-block" class="p-3.5 rounded-xl bg-black border border-slate-800 font-mono-tabular text-xs text-slate-200 overflow-x-auto leading-relaxed">git init
-git add .
-git commit -m "Initial deploy: 2027 realtime progress site"
-gh repo create year-progress-2027 --public --source=. --remote=origin --push
-gh api repos/:owner/year-progress-2027/pages -X POST -F build_type=legacy -F "source[branch]=main" -F "source[path]=/"</pre>
-
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <span class="text-[11px] text-slate-400">※ Settings → Pages → Branch: main / (root) でも有効化できます</span>
-        <button
-          id="btn-copy-gh-cmd"
-          type="button"
-          class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white"
-        >
-          コマンドをコピー
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- Toast Notification -->
   <div
@@ -1758,30 +1713,12 @@ gh api repos/:owner/year-progress-2027/pages -X POST -F build_type=legacy -F "so
         showToast('目標を削除しました');
       });
 
-      // GitHub Pages Guide Modal
-      var modalGhGuide = document.getElementById('modal-gh-guide');
-      document.getElementById('btn-gh-guide').addEventListener('click', function () {
-        modalGhGuide.classList.remove('hidden');
-      });
-      document.getElementById('btn-close-gh-modal').addEventListener('click', function () {
-        modalGhGuide.classList.add('hidden');
-      });
-      modalGhGuide.addEventListener('click', function (e) {
-        if (e.target === modalGhGuide) modalGhGuide.classList.add('hidden');
-      });
-      document.getElementById('btn-copy-gh-cmd').addEventListener('click', function () {
-        var cmds = document.getElementById('gh-cmd-block').textContent;
-        copyToClipboard(cmds, 'デプロイコマンドをコピーしました');
-      });
-
       // Keyboard Shortcuts (Esc exits Clean View / Modal, 'c' toggles Clean View)
       document.addEventListener('keydown', function (e) {
         var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea') return;
         if (e.key === 'Escape') {
-          if (!modalGhGuide.classList.contains('hidden')) {
-            modalGhGuide.classList.add('hidden');
-          } else if (state.cleanView) {
+          if (state.cleanView) {
             setCleanView(false);
           }
         } else if (e.key === 'c' || e.key === 'C') {
