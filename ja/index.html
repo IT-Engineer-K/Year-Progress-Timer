@@ -508,9 +508,8 @@
       <div class="hide-in-clean mt-5 space-y-2.5">
         <div id="share-variant-preview" class="p-3 rounded-xl bg-black/70 border border-slate-800 text-left text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
         <input id="input-share-line" type="text" maxlength="60" placeholder="一言を足す（任意）例：まだ何もしてない" class="w-full px-3 py-2.5 rounded-xl text-sm bg-black border border-slate-800 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <button id="btn-shuffle-share" type="button" class="py-2.5 px-2 rounded-xl font-semibold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 transition">文を変える</button>
-          <button id="btn-toggle-lang" type="button" class="py-2.5 px-2 rounded-xl font-semibold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 transition">EN</button>
           <button id="btn-share-x-hero" type="button" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-black hover:bg-slate-200 transition">Xに共有</button>
         </div>
       </div>
@@ -1703,12 +1702,6 @@
         var variants = ['factual','self','declaration','question','milestone','minimal'];
         var cur = variants.indexOf(state.shareVariant);
         state.shareVariant = variants[(cur + 1 + Math.floor(Math.random() * (variants.length - 1))) % variants.length];
-      });
-      var langBtn = document.getElementById('btn-toggle-lang');
-      function syncLangBtn() { langBtn.textContent = state.shareLang === 'ja' ? 'EN' : '日本語'; }
-      syncLangBtn();
-      langBtn.addEventListener('click', function () {
-        window.location.href = state.shareLang === 'ja' ? '../' : 'ja/';
       });
 
       // Share & Snapshot Export
