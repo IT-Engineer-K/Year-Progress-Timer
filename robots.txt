@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://it-engineer-k.github.io/Year-Progress-Timer/sitemap.xml
