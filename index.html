@@ -1116,6 +1116,29 @@
         var lineEl = document.getElementById('input-share-line');
         var line = lineEl ? lineEl.value.trim() : '';
         var text = fillTpl(locale()[state.shareVariant], vals);
+        if (state.shareVariant === 'combo') {
+          var combos = state.shareLang === 'ja' ? [
+            '速報。{year}年は{pct}%終了。残り{rem}秒。',
+            '気づいたら{year}年、{pct}%終わってた。',
+            '{rem}秒。{year}年に残された時間はそれだけ。',
+            'まだ{pct}%しか終わってない、とも言える。',
+            '{year}年の{pct}%が消えた。次は自分の番。',
+            '今年の{pct}%、何に使った？',
+            '残り{rem}秒で何ができる？',
+            '{pct}%終了。焦るには早い？遅い？'
+          ] : [
+            'Breaking: {year} is {pct}% over. {rem} seconds left.',
+            'I blinked and {pct}% of {year} disappeared.',
+            '{rem} seconds. That is all that is left of {year}.',
+            'Only {pct}% gone, if you want to see it that way.',
+            '{pct}% of {year} is gone. Your move.',
+            'What did you spend the first {pct}% of this year on?',
+            'What can you do with {rem} seconds?',
+            '{pct}% over. Too early to panic, or too late?'
+          ];
+          if (!state.comboIdx && state.comboIdx !== 0) state.comboIdx = Math.floor(Math.random() * combos.length);
+          text = fillTpl(combos[state.comboIdx % combos.length], vals);
+        }
         if (line) text += ' ' + line;
         var liveLine = state.shareLang === 'ja' ? '次の1%までの秒数は、リンク先で動いてる。' : 'The countdown to the next 1% is moving live at the link.';
         text += ' ' + liveLine + (state.shareLang === 'ja' ? ' #' + m.year + '進捗率' : ' #' + m.year + 'Progress');
@@ -1697,7 +1720,7 @@
       });
 
       document.getElementById('btn-shuffle-share').addEventListener('click', function () {
-        var variants = ['factual','self','declaration','question','milestone','minimal'];
+        var variants = ['factual','self','declaration','question','milestone','minimal','combo','combo','combo']; state.comboIdx = Math.floor(Math.random() * 8);
         var cur = variants.indexOf(state.shareVariant);
         state.shareVariant = variants[(cur + 1 + Math.floor(Math.random() * (variants.length - 1))) % variants.length];
       });
