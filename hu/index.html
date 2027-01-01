@@ -1138,8 +1138,8 @@
         state.goals = [
           {
             id: 'default-half',
-            title: '2027年 折り返し地点（上半期完了）',
-            targetIso: '2027-07-02T12:00'
+            title: new Date().getFullYear() + '年 折り返し地点（上半期完了）',
+            targetIso: new Date().getFullYear() + '-07-02T12:00'
           }
         ];
       }
@@ -1488,7 +1488,7 @@
         ctx.fillText(currentClockDisplay.textContent + ' | ' + m.totalDays + '日中 第' + m.dayOfYear + '日目', cx, isVertical ? 1740 : 148);
 
         var link = document.createElement('a');
-        link.download = '2027-progress-' + (isVertical ? '9x16' : '16x9') + '.png';
+        link.download = (latestMetrics ? latestMetrics.year : new Date().getFullYear()) + '-progress-' + (isVertical ? '9x16' : '16x9') + '.png';
         link.href = cvs.toDataURL('image/png');
         document.body.appendChild(link);
         link.click();
@@ -1664,7 +1664,7 @@
       });
 
       document.getElementById('btn-demo-milestone').addEventListener('click', function () {
-        var y = latestMetrics ? latestMetrics.year : 2027;
+        var y = latestMetrics ? latestMetrics.year : new Date().getFullYear();
         var nextP = latestMetrics ? latestMetrics.nextIntPct : 1;
         triggerMilestoneEffect('【演出プレビュー】' + y + '年の終了率が ' + nextP + '.00000000% に到達しました！');
       });
@@ -1676,6 +1676,10 @@
       (function applyLocale() {
         var t = locale();
         document.documentElement.lang = state.shareLang;
+        var currentYear = new Date().getFullYear();
+        document.title = state.shareLang === 'ja' ? currentYear + '年 リアルタイム終了率・残り秒数モニター' : currentYear + ' Is Already Ending | Live Year Progress';
+        document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(function (el) { el.content = el.content.replace(/20\d\d/g, currentYear); });
+        document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]').forEach(function (el) { el.content = el.content.replace(/20\d\d/g, currentYear); });
         document.getElementById('btn-toggle-advanced').textContent = t.settings;
         document.getElementById('live-label').textContent = state.shareLang === 'ja' ? 'LIVE 速報' : 'LIVE';
         document.getElementById('hero-suffix').textContent = t.heroSuffix;
@@ -1732,7 +1736,7 @@
       // Custom Goals Form & Presets
       var inputGoalTitle = document.getElementById('input-goal-title');
       var inputGoalDate = document.getElementById('input-goal-date');
-      inputGoalDate.value = '2027-03-31T23:59';
+      inputGoalDate.value = new Date().getFullYear() + '-03-31T23:59';
 
       document.getElementById('form-add-goal').addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1753,7 +1757,7 @@
       document.querySelectorAll('.goal-preset-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var p = btn.getAttribute('data-preset');
-          var y = latestMetrics ? latestMetrics.year : 2027;
+          var y = latestMetrics ? latestMetrics.year : new Date().getFullYear();
           var item = p === 'q1'
             ? { title: y + '年 第1四半期末 (3月末)', targetIso: y + '-03-31T23:59' }
             : { title: y + '年 折り返し地点 (上半期完了)', targetIso: y + '-07-02T12:00' };
