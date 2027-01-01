@@ -250,6 +250,8 @@
       opacity: 1;
     }
 
+    body:not(.show-advanced) .advanced-only { display: none !important; }
+
     /* Active pill button highlight */
     .ctrl-pill-active {
       background-color: rgba(var(--accent-rgb), 0.18) !important;
@@ -306,10 +308,11 @@
 
       <!-- Quick Action Controls -->
       <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-toggle-advanced" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition">詳細設定</button>
         <button
           id="btn-clean-view"
           type="button"
-          class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition"
+          class="advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition"
           title="ボタンやメニューを隠して数値とゲージのみ表示 (ショートカット: C)"
         >
           <i data-lucide="maximize-2" class="w-3.5 h-3.5 accent-text"></i>
@@ -319,7 +322,7 @@
         <button
           id="btn-rec-5"
           type="button"
-          class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-950/60 hover:bg-rose-900/60 border border-rose-700/60 text-rose-200 flex items-center gap-1 transition"
+          class="advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-950/60 hover:bg-rose-900/60 border border-rose-700/60 text-rose-200 flex items-center gap-1 transition"
           title="3秒カウント後、5秒間UIを隠してShorts/Reels用アニメーションを実行"
         >
           <i data-lucide="video" class="w-3.5 h-3.5 text-rose-400"></i>
@@ -329,7 +332,7 @@
         <button
           id="btn-rec-15"
           type="button"
-          class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1 transition"
+          class="advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1 transition"
           title="3秒カウント後、15秒間UIを隠して録画モードを維持"
         >
           <span>15秒REC</span>
@@ -338,7 +341,7 @@
         <button
           id="btn-sound-toggle"
           type="button"
-          class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1 transition"
+          class="advanced-only px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 flex items-center gap-1 transition"
           title="秒針パルス効果音のオン/オフ"
         >
           <i id="icon-sound-off" data-lucide="volume-x" class="w-3.5 h-3.5 text-slate-400"></i>
@@ -349,7 +352,7 @@
     </div>
 
     <!-- Studio Framing & Visual Bar -->
-    <div class="border-t border-slate-900 bg-black/60">
+    <div class="advanced-only border-t border-slate-900 bg-black/60">
       <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <!-- Aspect Ratio Selector -->
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -501,10 +504,12 @@
           次の 1% 到達まで、あと 281,160 秒（01/04 15:36 到達）
         </p>
       </div>
+
+      <button id="btn-share-x-hero" type="button" class="hide-in-clean mt-5 w-full py-3 px-4 rounded-xl font-bold text-sm sm:text-base bg-white text-black hover:bg-slate-200 transition">今の%でXに共有する</button>
     </section>
 
     <!-- Below-Stage Interactive Panels (Hidden in Clean View) -->
-    <div class="hide-in-clean mt-6 space-y-6">
+    <div class="advanced-only hide-in-clean mt-6 space-y-6">
 
       <!-- Catchphrase & Animation Studio Controls -->
       <section class="rounded-2xl bg-slate-950/85 border border-slate-800/90 p-4 sm:p-5">
@@ -1635,8 +1640,13 @@
         milestoneBanner.classList.add('hidden');
       });
 
+      document.getElementById('btn-toggle-advanced').addEventListener('click', function () {
+        document.body.classList.toggle('show-advanced');
+        this.textContent = document.body.classList.contains('show-advanced') ? '詳細設定を閉じる' : '詳細設定';
+      });
+
       // Share & Snapshot Export
-      document.getElementById('btn-share-x').addEventListener('click', function () {
+      function shareToX() {
         if (!latestMetrics) return;
         var text = buildShareText(latestMetrics);
         var pageUrl = window.location.href;
@@ -1645,7 +1655,9 @@
           shareUrl += '&url=' + encodeURIComponent(pageUrl);
         }
         window.open(shareUrl, '_blank', 'noopener,noreferrer');
-      });
+      }
+      document.getElementById('btn-share-x').addEventListener('click', shareToX);
+      document.getElementById('btn-share-x-hero').addEventListener('click', shareToX);
 
       document.getElementById('btn-copy-text').addEventListener('click', function () {
         if (!latestMetrics) return;
