@@ -420,7 +420,7 @@
       <!-- Main Breaking Copy + Giant 8-Decimal Percentage -->
       <div class="text-center my-2 sm:my-4">
         <p class="text-sm sm:text-base md:text-lg font-bold text-slate-300 tracking-wide mb-1 sm:mb-2">
-          <span id="hero-year-prefix">2027</span> is already
+          <span id="hero-year-prefix">2027</span> <span id="hero-suffix">is already</span>
         </p>
 
         <div class="flex items-baseline justify-center flex-wrap leading-none my-2">
@@ -428,7 +428,7 @@
         </div>
 
         <p class="text-sm sm:text-base md:text-lg font-bold text-slate-300 tracking-wide mt-1 sm:mt-2">
-          over.
+          <span id="hero-over">over.</span>
         </p>
       </div>
 
@@ -473,7 +473,7 @@
 
           <div class="bg-slate-950/75 border border-slate-800/80 rounded-lg px-3 py-2">
             <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-              <span>This minute</span>
+              <span id="minute-label">This minute</span>
               <span id="minute-pulse-label" class="font-mono-tabular text-slate-200 font-semibold">30.0s / 60s</span>
             </div>
             <div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
@@ -486,12 +486,12 @@
       <!-- Remaining Seconds Hero Readout -->
       <div class="mt-5 pt-5 border-t border-slate-800/70 text-center">
         <div class="text-xs sm:text-sm text-slate-400 font-medium mb-1">
-          Time left in <span id="rem-year-label">2027</span>
+          <span id="rem-label">Time left in</span> <span id="rem-year-label">2027</span>
         </div>
         <div class="flex items-baseline justify-center gap-1.5 flex-wrap">
           <span id="rem-seconds-main" class="font-mono-tabular text-3xl sm:text-5xl font-extrabold text-white tracking-tight">31,501,800</span>
           <span id="rem-seconds-centi" class="font-mono-tabular text-lg sm:text-2xl font-bold accent-text">.00</span>
-          <span class="text-base sm:text-xl font-bold text-slate-300">seconds</span>
+          <span id="seconds-label" class="text-base sm:text-xl font-bold text-slate-300">seconds</span>
         </div>
         <div id="rem-dhms-sub" class="mt-1.5 font-mono-tabular text-xs sm:text-sm text-slate-400">
           364d 14h 30m 00s left
@@ -771,7 +771,7 @@
         countdownIntervalId: null,
         goals: [],
         shareVariant: null,
-        shareLang: window.location.pathname.indexOf('/ja') !== -1 ? 'ja' : 'en'
+        shareLang: (window.location.pathname.match(/\/(ja|es|pt|fr|de|it|ko|zh|id|hi|ar|tr|ru|nl|pl|vi|th|uk)(\/|$)/) || [null,'en'])[1]
       };
 
       var THEME_HEX = {
@@ -1075,12 +1075,7 @@
         if (state.customCopy.trim().length > 0) {
           return state.customCopy.trim();
         }
-        if (state.shareLang === 'en') {
-          if (state.copyPresetIdx === 1) return formatIntCommas(Math.floor(m.elapsedMs / 1000)) + ' seconds elapsed in ' + m.year;
-          if (state.copyPresetIdx === 2) return 'Halfway through ' + m.year + ' is coming.';
-          if (state.copyPresetIdx === 3) return '1% of the year = ' + (m.totalDays * 24 / 100).toFixed(2) + ' hours';
-          return formatIntCommas(m.next1PctRemSec) + ' seconds until ' + m.nextIntPct + '% of ' + m.year + ' is gone';
-        }
+        if (state.shareLang !== 'ja' && state.copyPresetIdx === 0) return fillTpl(locale().catch, { year: m.year, pct: m.nextIntPct, next: formatIntCommas(m.next1PctRemSec) });
         if (state.copyPresetIdx === 0) {
           return '次の ' + m.nextIntPct + '% 到達まで、あと ' + formatIntCommas(m.next1PctRemSec) + ' 秒（' + formatEtaTimestamp(m.next1PctTargetMs) + '）';
         }
@@ -1100,6 +1095,9 @@
         return '年間の 1% ＝ ' + onePctHours + ' 時間（' + formatIntCommas(onePctSec) + ' 秒）';
       }
 
+      var LOCALES = {"en": {"settings": "Settings", "heroSuffix": "is already", "over": "over.", "next": "Progress to the next 1%", "minute": "This minute", "remLabel": "Time left in", "seconds": "seconds", "placeholder": "Add one line (optional)", "shuffle": "Shuffle text", "share": "Share on X", "day": "Day {d} of {t}", "left": "{d}d {h}h {m}m {s}s left", "catch": "{next} seconds until {pct}% of {year} is gone", "factual": "{year} is already {pct}% over. {rem} seconds left.", "self": "{year} is {pct}% over and I have done nothing yet. {rem} seconds left.", "declaration": "{year} is {pct}% over. I have {rem} seconds to do what I said I would.", "question": "{year} is {pct}% over. What have you done so far? {rem} seconds left.", "milestone": "Only {next} seconds until the next 1% of {year} is gone.", "minimal": "{year}: {pct}% over."}, "ja": {"settings": "詳細設定", "heroSuffix": "年はすでに", "over": "終了しました。", "next": "次の1%への進捗", "minute": "現在1分間", "remLabel": "残された時間はあと", "seconds": "秒", "placeholder": "一言を足す（任意）例：まだ何もしてない", "shuffle": "文を変える", "share": "Xに共有", "day": "{t}日中 第{d}日目", "left": "残り {d}日 {h}時間 {m}分 {s}秒", "catch": "次の{pct}%到達まで、あと{next}秒", "factual": "{year}年はすでに【{pct}%】終了しました。残り時間はあと【{rem}秒】です。", "self": "{year}年、もう【{pct}%】終わった。まだ何もしてない。残り【{rem}秒】。", "declaration": "残り【{rem}秒】で、今年やることをやる。{year}年は【{pct}%】終了。", "question": "{year}年は【{pct}%】終了。あなたはもう何をした？残り【{rem}秒】。", "milestone": "次の1%まで、あと【{next}秒】。{year}年は【{pct}%】終了。", "minimal": "{year}年【{pct}%】終了。"}, "es": {"settings": "Ajustes", "heroSuffix": "ya va", "over": "terminado.", "next": "Progreso al próximo 1%", "minute": "Este minuto", "remLabel": "Tiempo restante en", "seconds": "segundos", "placeholder": "Añade una frase (opcional)", "shuffle": "Cambiar texto", "share": "Compartir en X", "day": "Día {d} de {t}", "left": "Quedan {d}d {h}h {m}m {s}s", "catch": "Faltan {next} segundos para el {pct}% de {year}", "factual": "{year} ya va {pct}% terminado. Quedan {rem} segundos.", "self": "{year} va {pct}% terminado y aún no he hecho nada. Quedan {rem} segundos.", "declaration": "{year} va {pct}% terminado. Tengo {rem} segundos para hacer lo que dije.", "question": "{year} va {pct}% terminado. ¿Qué has hecho hasta ahora? Quedan {rem} segundos.", "milestone": "Solo faltan {next} segundos para que se vaya el próximo 1% de {year}.", "minimal": "{year}: {pct}% terminado."}, "pt": {"settings": "Configurações", "heroSuffix": "já está", "over": "concluído.", "next": "Progresso até o próximo 1%", "minute": "Este minuto", "remLabel": "Tempo restante em", "seconds": "segundos", "placeholder": "Adicione uma frase (opcional)", "shuffle": "Trocar texto", "share": "Compartilhar no X", "day": "Dia {d} de {t}", "left": "Restam {d}d {h}h {m}m {s}s", "catch": "Faltam {next} segundos para {pct}% de {year}", "factual": "{year} já está {pct}% concluído. Restam {rem} segundos.", "self": "{year} está {pct}% concluído e eu ainda não fiz nada. Restam {rem} segundos.", "declaration": "{year} está {pct}% concluído. Tenho {rem} segundos para fazer o que prometi.", "question": "{year} está {pct}% concluído. O que você já fez? Restam {rem} segundos.", "milestone": "Faltam só {next} segundos para o próximo 1% de {year} acabar.", "minimal": "{year}: {pct}% concluído."}, "fr": {"settings": "Réglages", "heroSuffix": "est déjà", "over": "terminé.", "next": "Progression vers le prochain 1 %", "minute": "Cette minute", "remLabel": "Temps restant en", "seconds": "secondes", "placeholder": "Ajouter une phrase (facultatif)", "shuffle": "Changer le texte", "share": "Partager sur X", "day": "Jour {d} sur {t}", "left": "Plus que {d}j {h}h {m}m {s}s", "catch": "Plus que {next} secondes avant {pct} % de {year}", "factual": "{year} est déjà terminé à {pct} %. Il reste {rem} secondes.", "self": "{year} est terminé à {pct} % et je n’ai encore rien fait. Il reste {rem} secondes.", "declaration": "{year} est terminé à {pct} %. Il me reste {rem} secondes pour faire ce que j’ai promis.", "question": "{year} est terminé à {pct} %. Qu’as-tu fait jusqu’ici ? Il reste {rem} secondes.", "milestone": "Plus que {next} secondes avant la fin du prochain 1 % de {year}.", "minimal": "{year} : {pct} % terminé."}, "de": {"settings": "Einstellungen", "heroSuffix": "ist schon", "over": "vorbei.", "next": "Fortschritt zum nächsten 1 %", "minute": "Diese Minute", "remLabel": "Verbleibende Zeit in", "seconds": "Sekunden", "placeholder": "Einen Satz hinzufügen (optional)", "shuffle": "Text wechseln", "share": "Auf X teilen", "day": "Tag {d} von {t}", "left": "Noch {d}T {h}h {m}m {s}s", "catch": "Noch {next} Sekunden bis {pct} % von {year} vorbei sind", "factual": "{year} ist schon zu {pct} % vorbei. Noch {rem} Sekunden.", "self": "{year} ist zu {pct} % vorbei und ich habe noch nichts getan. Noch {rem} Sekunden.", "declaration": "{year} ist zu {pct} % vorbei. Ich habe {rem} Sekunden für das, was ich mir vorgenommen habe.", "question": "{year} ist zu {pct} % vorbei. Was hast du bisher getan? Noch {rem} Sekunden.", "milestone": "Nur noch {next} Sekunden, bis das nächste 1 % von {year} vorbei ist.", "minimal": "{year}: {pct} % vorbei."}, "it": {"settings": "Impostazioni", "heroSuffix": "è già", "over": "finito.", "next": "Progresso verso il prossimo 1%", "minute": "Questo minuto", "remLabel": "Tempo rimasto nel", "seconds": "secondi", "placeholder": "Aggiungi una frase (facoltativo)", "shuffle": "Cambia testo", "share": "Condividi su X", "day": "Giorno {d} di {t}", "left": "Restano {d}g {h}h {m}m {s}s", "catch": "Mancano {next} secondi al {pct}% del {year}", "factual": "Il {year} è già finito al {pct}%. Restano {rem} secondi.", "self": "Il {year} è finito al {pct}% e non ho ancora fatto nulla. Restano {rem} secondi.", "declaration": "Il {year} è finito al {pct}%. Ho {rem} secondi per fare ciò che ho promesso.", "question": "Il {year} è finito al {pct}%. Cosa hai fatto finora? Restano {rem} secondi.", "milestone": "Mancano solo {next} secondi al prossimo 1% del {year}.", "minimal": "{year}: {pct}% finito."}, "ko": {"settings": "설정", "heroSuffix": "이미", "over": "지났습니다.", "next": "다음 1%까지 진행률", "minute": "지금 1분", "remLabel": "남은 시간", "seconds": "초", "placeholder": "한마디 추가 (선택)", "shuffle": "문장 바꾸기", "share": "X에 공유", "day": "{t}일 중 {d}일째", "left": "{d}일 {h}시간 {m}분 {s}초 남음", "catch": "{year}년의 {pct}%까지 {next}초 남음", "factual": "{year}년은 이미 {pct}% 지났습니다. {rem}초 남았습니다.", "self": "{year}년이 {pct}% 지났는데 아직 아무것도 안 했습니다. {rem}초 남았습니다.", "declaration": "{year}년은 {pct}% 지났습니다. 하겠다고 한 일을 할 시간은 {rem}초 남았습니다.", "question": "{year}년은 {pct}% 지났습니다. 당신은 지금까지 무엇을 했나요? {rem}초 남았습니다.", "milestone": "{year}년의 다음 1%가 사라지기까지 {next}초 남았습니다.", "minimal": "{year}년 {pct}% 지남."}, "zh": {"settings": "设置", "heroSuffix": "已经", "over": "结束了。", "next": "到下一个1%的进度", "minute": "这一分钟", "remLabel": "剩余时间", "seconds": "秒", "placeholder": "加一句话（可选）", "shuffle": "换一句", "share": "分享到X", "day": "第{d}天 / 共{t}天", "left": "还剩{d}天{h}小时{m}分{s}秒", "catch": "距离{year}年达到{pct}%还有{next}秒", "factual": "{year}年已经结束了{pct}%。还剩{rem}秒。", "self": "{year}年已经结束了{pct}%，我还什么都没做。还剩{rem}秒。", "declaration": "{year}年已经结束了{pct}%。我还有{rem}秒去做说过要做的事。", "question": "{year}年已经结束了{pct}%。你到现在做了什么？还剩{rem}秒。", "milestone": "距离{year}年的下一个1%消失只剩{next}秒。", "minimal": "{year}年：已结束{pct}%。"}, "id": {"settings": "Pengaturan", "heroSuffix": "sudah", "over": "berlalu.", "next": "Kemajuan ke 1% berikutnya", "minute": "Menit ini", "remLabel": "Sisa waktu di", "seconds": "detik", "placeholder": "Tambahkan satu kalimat (opsional)", "shuffle": "Ganti teks", "share": "Bagikan ke X", "day": "Hari ke-{d} dari {t}", "left": "Tersisa {d}h {h}j {m}m {s}d", "catch": "{next} detik lagi menuju {pct}% tahun {year}", "factual": "Tahun {year} sudah berlalu {pct}%. Tersisa {rem} detik.", "self": "Tahun {year} sudah berlalu {pct}% dan aku belum melakukan apa-apa. Tersisa {rem} detik.", "declaration": "Tahun {year} sudah berlalu {pct}%. Aku punya {rem} detik untuk melakukan yang kujanjikan.", "question": "Tahun {year} sudah berlalu {pct}%. Apa yang sudah kamu lakukan? Tersisa {rem} detik.", "milestone": "Tinggal {next} detik sampai 1% berikutnya dari {year} hilang.", "minimal": "{year}: {pct}% berlalu."}, "hi": {"settings": "सेटिंग्स", "heroSuffix": "पहले ही", "over": "बीत चुका है।", "next": "अगले 1% तक प्रगति", "minute": "यह मिनट", "remLabel": "शेष समय", "seconds": "सेकंड", "placeholder": "एक पंक्ति जोड़ें (वैकल्पिक)", "shuffle": "पाठ बदलें", "share": "X पर साझा करें", "day": "{t} में से दिन {d}", "left": "{d}दि {h}घं {m}मि {s}से शेष", "catch": "{year} के {pct}% तक {next} सेकंड शेष", "factual": "{year} का {pct}% बीत चुका है। {rem} सेकंड शेष हैं।", "self": "{year} का {pct}% बीत गया और मैंने अभी कुछ नहीं किया। {rem} सेकंड शेष हैं।", "declaration": "{year} का {pct}% बीत चुका है। जो कहा था उसे करने के लिए {rem} सेकंड हैं।", "question": "{year} का {pct}% बीत चुका है। तुमने अब तक क्या किया? {rem} सेकंड शेष हैं।", "milestone": "{year} के अगले 1% के खत्म होने में सिर्फ {next} सेकंड हैं।", "minimal": "{year}: {pct}% बीत गया।"}, "ar": {"settings": "الإعدادات", "heroSuffix": "انقضى منه", "over": "بالفعل.", "next": "التقدم نحو 1٪ التالية", "minute": "هذه الدقيقة", "remLabel": "الوقت المتبقي في", "seconds": "ثانية", "placeholder": "أضف جملة واحدة (اختياري)", "shuffle": "غيّر النص", "share": "شارك على X", "day": "اليوم {d} من {t}", "left": "تبقى {d}ي {h}س {m}د {s}ث", "catch": "تبقى {next} ثانية حتى {pct}٪ من {year}", "factual": "انقضى {pct}٪ من {year}. تبقى {rem} ثانية.", "self": "انقضى {pct}٪ من {year} ولم أفعل شيئًا بعد. تبقى {rem} ثانية.", "declaration": "انقضى {pct}٪ من {year}. لدي {rem} ثانية لأفعل ما وعدت به.", "question": "انقضى {pct}٪ من {year}. ماذا فعلت حتى الآن؟ تبقى {rem} ثانية.", "milestone": "تبقى {next} ثانية فقط حتى تختفي الـ1٪ التالية من {year}.", "minimal": "{year}: انقضى {pct}٪."}, "tr": {"settings": "Ayarlar", "heroSuffix": "çoktan", "over": "bitti.", "next": "Sonraki %1’e ilerleme", "minute": "Bu dakika", "remLabel": "Kalan süre", "seconds": "saniye", "placeholder": "Bir cümle ekle (isteğe bağlı)", "shuffle": "Metni değiştir", "share": "X’te paylaş", "day": "{t} günün {d}. günü", "left": "{d}g {h}s {m}d {s}sn kaldı", "catch": "{year} yılının %{pct}’ine {next} saniye kaldı", "factual": "{year} yılının %{pct}’i çoktan bitti. {rem} saniye kaldı.", "self": "{year} yılının %{pct}’i bitti ve ben hâlâ hiçbir şey yapmadım. {rem} saniye kaldı.", "declaration": "{year} yılının %{pct}’i bitti. Söz verdiğimi yapmak için {rem} saniyem var.", "question": "{year} yılının %{pct}’i bitti. Sen şimdiye kadar ne yaptın? {rem} saniye kaldı.", "milestone": "{year} yılının sonraki %1’inin bitmesine sadece {next} saniye kaldı.", "minimal": "{year}: %{pct} bitti."}, "ru": {"settings": "Настройки", "heroSuffix": "уже", "over": "прошёл.", "next": "Прогресс к следующему 1%", "minute": "Эта минута", "remLabel": "Осталось времени в", "seconds": "секунд", "placeholder": "Добавить фразу (необязательно)", "shuffle": "Сменить текст", "share": "Поделиться в X", "day": "День {d} из {t}", "left": "Осталось {d}д {h}ч {m}м {s}с", "catch": "До {pct}% {year} года осталось {next} секунд", "factual": "{year} год уже прошёл на {pct}%. Осталось {rem} секунд.", "self": "{year} год прошёл на {pct}%, а я ещё ничего не сделал. Осталось {rem} секунд.", "declaration": "{year} год прошёл на {pct}%. У меня есть {rem} секунд, чтобы сделать обещанное.", "question": "{year} год прошёл на {pct}%. Что ты успел сделать? Осталось {rem} секунд.", "milestone": "До конца следующего 1% {year} года осталось всего {next} секунд.", "minimal": "{year}: прошло {pct}%."}, "nl": {"settings": "Instellingen", "heroSuffix": "is al", "over": "voorbij.", "next": "Voortgang naar de volgende 1%", "minute": "Deze minuut", "remLabel": "Resterende tijd in", "seconds": "seconden", "placeholder": "Voeg een zin toe (optioneel)", "shuffle": "Tekst wisselen", "share": "Delen op X", "day": "Dag {d} van {t}", "left": "Nog {d}d {h}u {m}m {s}s", "catch": "Nog {next} seconden tot {pct}% van {year} voorbij is", "factual": "{year} is al {pct}% voorbij. Nog {rem} seconden.", "self": "{year} is {pct}% voorbij en ik heb nog niets gedaan. Nog {rem} seconden.", "declaration": "{year} is {pct}% voorbij. Ik heb {rem} seconden om te doen wat ik beloofde.", "question": "{year} is {pct}% voorbij. Wat heb jij tot nu toe gedaan? Nog {rem} seconden.", "milestone": "Nog maar {next} seconden tot de volgende 1% van {year} weg is.", "minimal": "{year}: {pct}% voorbij."}, "pl": {"settings": "Ustawienia", "heroSuffix": "już", "over": "minął.", "next": "Postęp do kolejnego 1%", "minute": "Ta minuta", "remLabel": "Pozostały czas w", "seconds": "sekund", "placeholder": "Dodaj jedno zdanie (opcjonalnie)", "shuffle": "Zmień tekst", "share": "Udostępnij na X", "day": "Dzień {d} z {t}", "left": "Zostało {d}d {h}g {m}m {s}s", "catch": "Do {pct}% roku {year} zostało {next} sekund", "factual": "Rok {year} minął już w {pct}%. Zostało {rem} sekund.", "self": "Rok {year} minął w {pct}%, a ja jeszcze nic nie zrobiłem. Zostało {rem} sekund.", "declaration": "Rok {year} minął w {pct}%. Mam {rem} sekund, by zrobić to, co obiecałem.", "question": "Rok {year} minął w {pct}%. Co zrobiłeś do tej pory? Zostało {rem} sekund.", "milestone": "Do końca kolejnego 1% roku {year} zostało tylko {next} sekund.", "minimal": "{year}: minęło {pct}%."}, "vi": {"settings": "Cài đặt", "heroSuffix": "đã", "over": "trôi qua.", "next": "Tiến độ tới 1% tiếp theo", "minute": "Phút này", "remLabel": "Thời gian còn lại trong", "seconds": "giây", "placeholder": "Thêm một câu (tùy chọn)", "shuffle": "Đổi câu", "share": "Chia sẻ lên X", "day": "Ngày {d} / {t}", "left": "Còn {d}ng {h}g {m}p {s}giây", "catch": "Còn {next} giây nữa là {pct}% của {year} trôi qua", "factual": "Năm {year} đã trôi qua {pct}%. Còn {rem} giây.", "self": "Năm {year} đã trôi qua {pct}% mà tôi vẫn chưa làm gì. Còn {rem} giây.", "declaration": "Năm {year} đã trôi qua {pct}%. Tôi còn {rem} giây để làm điều đã hứa.", "question": "Năm {year} đã trôi qua {pct}%. Bạn đã làm được gì? Còn {rem} giây.", "milestone": "Chỉ còn {next} giây nữa là 1% tiếp theo của {year} biến mất.", "minimal": "{year}: đã trôi qua {pct}%."}, "th": {"settings": "การตั้งค่า", "heroSuffix": "ผ่านไปแล้ว", "over": "ของปี", "next": "ความคืบหน้าสู่ 1% ถัดไป", "minute": "นาทีนี้", "remLabel": "เวลาที่เหลือในปี", "seconds": "วินาที", "placeholder": "เพิ่มหนึ่งประโยค (ไม่บังคับ)", "shuffle": "เปลี่ยนข้อความ", "share": "แชร์บน X", "day": "วันที่ {d} จาก {t}", "left": "เหลือ {d}วัน {h}ชม. {m}นาที {s}วิ", "catch": "อีก {next} วินาทีจะถึง {pct}% ของปี {year}", "factual": "ปี {year} ผ่านไปแล้ว {pct}% เหลือ {rem} วินาที", "self": "ปี {year} ผ่านไป {pct}% แล้ว แต่ฉันยังไม่ได้ทำอะไรเลย เหลือ {rem} วินาที", "declaration": "ปี {year} ผ่านไป {pct}% ฉันมีเวลา {rem} วินาทีทำสิ่งที่สัญญาไว้", "question": "ปี {year} ผ่านไป {pct}% คุณทำอะไรไปแล้วบ้าง เหลือ {rem} วินาที", "milestone": "อีกเพียง {next} วินาที 1% ถัดไปของปี {year} จะหมดไป", "minimal": "{year}: ผ่านไป {pct}%"}, "uk": {"settings": "Налаштування", "heroSuffix": "вже", "over": "минув.", "next": "Прогрес до наступного 1%", "minute": "Ця хвилина", "remLabel": "Залишилося часу в", "seconds": "секунд", "placeholder": "Додати фразу (необов’язково)", "shuffle": "Змінити текст", "share": "Поділитися в X", "day": "День {d} з {t}", "left": "Залишилося {d}д {h}год {m}хв {s}с", "catch": "До {pct}% {year} року залишилося {next} секунд", "factual": "{year} рік уже минув на {pct}%. Залишилося {rem} секунд.", "self": "{year} рік минув на {pct}%, а я ще нічого не зробив. Залишилося {rem} секунд.", "declaration": "{year} рік минув на {pct}%. У мене є {rem} секунд, щоб зробити обіцяне.", "question": "{year} рік минув на {pct}%. Що ти встиг зробити? Залишилося {rem} секунд.", "milestone": "До кінця наступного 1% {year} року залишилося лише {next} секунд.", "minimal": "{year}: минуло {pct}%."}};
+      function locale() { return LOCALES[state.shareLang] || LOCALES.en; }
+      function fillTpl(t, vals) { return t.replace(/\{(\w+)\}/g, function (_, k) { return vals[k]; }); }
       function pickShareVariant(m) {
         var hour = new Date().getHours();
         var conn = navigator.connection || {};
@@ -1114,33 +1112,14 @@
       }
       function buildShareText(m) {
         if (!state.shareVariant) state.shareVariant = pickShareVariant(m);
-        var pct4 = m.pct.toFixed(4);
-        var rem = formatIntCommas(Math.ceil(m.remainingMs / 1000));
-        var next = formatIntCommas(Math.ceil(m.next1PctRemSec));
+        var vals = { year: m.year, pct: m.pct.toFixed(4), rem: formatIntCommas(Math.ceil(m.remainingMs / 1000)), next: formatIntCommas(Math.ceil(m.next1PctRemSec)) };
         var lineEl = document.getElementById('input-share-line');
         var line = lineEl ? lineEl.value.trim() : '';
-        var ja = {
-          factual: m.year + '年はすでに【' + pct4 + '%】over.残り時間はあと【' + rem + '秒】です。',
-          self: m.year + '年、もう【' + pct4 + '%】終わった。まだ何もしてない。残り【' + rem + '秒】。',
-          declaration: '残り【' + rem + '秒】で、今年やることをやる。' + m.year + '年は【' + pct4 + '%】終了。',
-          question: m.year + '年は【' + pct4 + '%】終了。あなたはもう何をした？残り【' + rem + '秒】。',
-          milestone: '次の1%まで、あと【' + next + '秒】。' + m.year + '年は【' + pct4 + '%】終了。',
-          minimal: m.year + '年【' + pct4 + '%】終了。'
-        };
-        var en = {
-          factual: m.year + ' is already ' + pct4 + '% over. ' + rem + ' seconds left.',
-          self: m.year + ' is ' + pct4 + '% over and I have done nothing yet. ' + rem + ' seconds left.',
-          declaration: m.year + ' is ' + pct4 + '% over. I have ' + rem + ' seconds to do what I said I would.',
-          question: m.year + ' is ' + pct4 + '% over. What have you done so far? ' + rem + ' seconds left.',
-          milestone: 'Only ' + next + ' seconds until the next 1% of ' + m.year + ' is gone.',
-          minimal: m.year + ': ' + pct4 + '% over.'
-        };
-        var text = (state.shareLang === 'ja' ? ja : en)[state.shareVariant];
+        var text = fillTpl(locale()[state.shareVariant], vals);
         if (line) text += ' ' + line;
         text += state.shareLang === 'ja' ? ' #' + m.year + '年カウントダウン #' + m.year + '進捗率' : ' #' + m.year + 'Progress';
         return text;
       }
-
       // Goals Persistence & Rendering
       function loadGoals() {
         try {
@@ -1284,10 +1263,10 @@
         mainGaugeFill.style.width = visualWidth.toFixed(4) + '%';
 
         // Day of year
-        dayOfYearBadge.textContent = state.shareLang === 'ja' ? m.totalDays + '日中 第' + m.dayOfYear + '日目' : 'Day ' + m.dayOfYear + ' of ' + m.totalDays;
+        dayOfYearBadge.textContent = fillTpl(locale().day, { d: m.dayOfYear, t: m.totalDays });
 
         // Next 1% micro bar
-        next1PctLabel.textContent = '次の1% (' + m.nextIntPct + '.00%) 区間進捗';
+        next1PctLabel.textContent = locale().next;
         next1PctRatio.textContent = m.segmentRatio.toFixed(3) + '%';
         next1PctBar.style.width = Math.max(0.5, m.segmentRatio).toFixed(3) + '%';
 
@@ -1304,7 +1283,7 @@
 
         var remParts = splitDHMS(Math.ceil(remTotalSecFloat));
         remDhmsSub.textContent =
-          state.shareLang === 'ja' ? '残り ' + remParts.d + '日 ' + pad2(remParts.h) + '時間 ' + pad2(remParts.m) + '分 ' + pad2(remParts.s) + '秒' : remParts.d + 'd ' + pad2(remParts.h) + 'h ' + pad2(remParts.m) + 'm ' + pad2(remParts.s) + 's left';
+          fillTpl(locale().left, { d: remParts.d, h: pad2(remParts.h), m: pad2(remParts.m), s: pad2(remParts.s) });
 
         // Per-second pulse & audio tick
         if (state.lastWholeSec !== remWholeSec) {
@@ -1693,6 +1672,19 @@
         milestoneBanner.classList.add('hidden');
       });
 
+      (function applyLocale() {
+        var t = locale();
+        document.documentElement.lang = state.shareLang;
+        document.getElementById('btn-toggle-advanced').textContent = t.settings;
+        document.getElementById('hero-suffix').textContent = t.heroSuffix;
+        document.getElementById('hero-over').textContent = t.over;
+        document.getElementById('minute-label').textContent = t.minute;
+        document.getElementById('rem-label').textContent = t.remLabel;
+        document.getElementById('seconds-label').textContent = t.seconds;
+        document.getElementById('input-share-line').placeholder = t.placeholder;
+        document.getElementById('btn-shuffle-share').textContent = t.shuffle;
+        document.getElementById('btn-share-x-hero').textContent = t.share;
+      })();
       document.getElementById('btn-toggle-advanced').addEventListener('click', function () {
         document.body.classList.toggle('show-advanced');
         this.textContent = document.body.classList.contains('show-advanced') ? state.shareLang === 'ja' ? '詳細設定を閉じる' : 'Close settings' : state.shareLang === 'ja' ? '詳細設定' : 'Settings';
