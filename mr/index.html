@@ -509,9 +509,10 @@
       <div class="hide-in-clean mt-5 space-y-2.5">
         <div id="share-variant-preview" class="p-3 rounded-xl bg-black/70 border border-slate-800 text-left text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
         <input id="input-share-line" type="text" maxlength="60" placeholder="Add one line (optional) e.g. I have done nothing yet" class="w-full px-3 py-2.5 rounded-xl text-sm bg-black border border-slate-800 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <button id="btn-shuffle-share" type="button" class="py-2.5 px-2 rounded-xl font-semibold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 transition">Shuffle text</button>
           <button id="btn-share-x-hero" type="button" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-black hover:bg-slate-200 transition">Share on X</button>
+          <button id="btn-share-threads-hero" type="button" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white transition">Threads</button>
         </div>
       </div>
     </section>
@@ -1738,6 +1739,11 @@
       }
       document.getElementById('btn-share-x').addEventListener('click', shareToX);
       document.getElementById('btn-share-x-hero').addEventListener('click', shareToX);
+      document.getElementById('btn-share-threads-hero').addEventListener('click', function () {
+        if (!latestMetrics) return;
+        var text = buildShareText(latestMetrics) + ' ' + window.location.href;
+        window.open('https://www.threads.net/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+      });
 
       document.getElementById('btn-copy-text').addEventListener('click', function () {
         if (!latestMetrics) return;
