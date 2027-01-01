@@ -291,7 +291,7 @@
       <div class="flex items-center gap-2.5">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-rose-500/15 text-rose-400 border border-rose-500/40">
           <span class="w-2 h-2 rounded-full bg-rose-500 live-dot"></span>
-          LIVE 速報
+          <span id="live-label">LIVE</span>
         </span>
         <span class="font-mono-tabular text-xs sm:text-sm font-bold tracking-wider text-slate-200">
           YEAR PROGRESS <span id="hdr-year-label" class="accent-text">2027</span>
@@ -302,7 +302,7 @@
           class="px-2 py-0.5 rounded text-[11px] font-mono-tabular bg-slate-900 border border-slate-700/80 text-slate-300 hover:border-slate-500 transition"
           title="タイムゾーン基準を切替"
         >
-          JST (UTC+9)
+          Local time
         </button>
       </div>
 
@@ -754,7 +754,7 @@
       var STORAGE_KEY_GOALS = 'yp2027_custom_goals_v1';
 
       var state = {
-        tzMode: 'JST', // 'JST' or 'LOCAL'
+        tzMode: 'LOCAL', // 'JST' or 'LOCAL'
         aspect: 'web', // 'web' | '9:16' | '1:1'
         bgMode: 'grid', // 'grid' | 'oled' | 'particles'
         theme: 'cyan', // 'cyan' | 'emerald' | 'amber' | 'crimson'
@@ -1571,7 +1571,7 @@
 
       document.getElementById('btn-tz-toggle').addEventListener('click', function () {
         state.tzMode = state.tzMode === 'JST' ? 'LOCAL' : 'JST';
-        this.textContent = state.tzMode === 'JST' ? 'JST (UTC+9)' : 'ローカル時刻';
+        this.textContent = state.tzMode === 'JST' ? 'JST (UTC+9)' : 'Local time';
         state.lastWholeSec = -1;
         showToast('基準時刻を ' + this.textContent + ' に切り替えました');
       });
@@ -1677,6 +1677,7 @@
         var t = locale();
         document.documentElement.lang = state.shareLang;
         document.getElementById('btn-toggle-advanced').textContent = t.settings;
+        document.getElementById('live-label').textContent = state.shareLang === 'ja' ? 'LIVE 速報' : 'LIVE';
         document.getElementById('hero-suffix').textContent = t.heroSuffix;
         document.getElementById('hero-over').textContent = t.over;
         document.getElementById('minute-label').textContent = t.minute;
